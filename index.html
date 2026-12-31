@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Racers Showdown 6.4.2</title>
+<style>
+:root{--panel:rgba(16,20,24,.94);--fg:#f2f4f6;--acc:#ffa94d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--panel:rgba(16,20,24,.92);--fg:#f2f4f6;--acc:#ffa94d}}
+:root[data-theme="dark"]{--panel:rgba(16,20,24,.92);--fg:#f2f4f6;--acc:#ffa94d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:#255c28;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+#ov.hide{display:none}
+.card{background:var(--panel);color:var(--fg);padding:22px 26px;border-radius:14px;max-width:420px;width:calc(100% - 40px);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.card h1{margin:0 0 6px;font-size:28px}.card p{margin:6px 0;font-size:14px;line-height:1.45;opacity:.85}
+.card button,.card select{font:inherit;font-size:15px;padding:9px 16px;margin:6px 4px 0;border-radius:8px;border:0;cursor:pointer}
+.card button{background:var(--acc);color:#fff;font-weight:700}
+.card select{background:#101418;color:#fff;border:1px solid rgba(255,255,255,.22)!important;color-scheme:dark}.card option{background:#101418;color:#fff}.card label{color:#fff}
+.card .cap{font-size:12px;opacity:.7;margin:0 0 8px}.card button.sec{background:rgba(255,255,255,.16);font-weight:600;margin-bottom:6px}
+.fb{position:sticky;bottom:0;z-index:5;margin:8px -26px -22px;padding:18px 26px 16px;background:linear-gradient(to top,var(--panel) 60%,transparent);text-align:center}.fb .snd{position:absolute;left:26px;bottom:16px;width:44px;padding:0;font-size:18px;line-height:1;height:37px;margin:0!important;background:rgba(255,255,255,.16);color:#fff}.fb button{margin-top:0!important;box-shadow:0 4px 14px rgba(0,0,0,.45)}.mp{margin:10px auto 0;background:rgba(0,0,0,.3);border-radius:10px;padding:6px 6px 4px;max-width:340px}.mp canvas{position:static;inset:auto;width:100%;height:auto;display:block;touch-action:auto}.mp div{font-size:11px;opacity:.75;margin-top:2px}.cc .pt{flex:1}.cc .gp{font-size:11px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.rw{display:flex;gap:8px}#mr{align-items:flex-end}#mc button.pw{background:rgba(255,138,0,.4)}#mc button.pw.rdy{background:rgba(255,138,0,.95);border-color:#fff}#mc button.pw.on{background:#ffb347}
+.help{text-align:left}.help h1{text-align:center}.help h2{font-size:15px;margin:14px 0 4px;color:var(--acc)}.help p,.help li{font-size:13px;line-height:1.5;opacity:.92;text-align:left}.help ul{margin:4px 0;padding-left:18px}.help button{display:block;margin:14px auto 0}
+.row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:13px}
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:#fff;user-select:none}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw .tk{position:relative;width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.22);transition:background .15s;flex:none}
+.sw .tk::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+.tk{background:var(--acc)}.sw input:checked+.tk::after{transform:translateX(20px)}
+.sw input:focus-visible+.tk{outline:2px solid #fff;outline-offset:2px}
+#cg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cc{display:flex;flex-direction:column;justify-content:flex-end;border:2px solid transparent;text-align:left;padding:8px;border-radius:10px;background:rgba(128,128,128,.14);cursor:pointer;font-size:13px}.cc.on{border-color:var(--acc)}
+.b{display:flex;align-items:center;gap:6px;font-size:11px;margin-top:3px}.b span{width:118px;flex:none;white-space:nowrap}
+.b u{flex:1;display:block;height:6px;background:rgba(128,128,128,.3);border-radius:3px}.b i{display:block;height:6px;background:var(--acc);border-radius:3px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px;text-align:left}td{padding:4px 6px;border-bottom:1px solid rgba(128,128,128,.3)}
+#tg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 312px);left:14px;z-index:20;display:flex;gap:6px}
+#tg button{font-size:18px;width:38px;height:34px;border:0;border-radius:8px;background:rgba(12,16,20,.72);color:#fff;cursor:pointer}
+body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{touch-action:none}.card{touch-action:pan-y}
+@media (pointer:coarse){#tg button{width:46px;height:42px}.card button,.card select{min-height:44px}.cc{padding:10px}}
+/* mobile on-screen controls (shown only on touch devices, during a race) */
+#mc{display:none}
+.mg{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:8px;z-index:15}
+#ml{left:calc(env(safe-area-inset-left,0px) + 14px)}#mr{right:calc(env(safe-area-inset-right,0px) + 14px)}#mm{left:50%;transform:translateX(-50%)}
+#mc button{width:76px;height:76px;border-radius:16px;border:2px solid rgba(255,255,255,.28);background:rgba(12,16,20,.62);color:#fff;font:700 30px system-ui;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding:0}
+#mc button.on{background:rgba(232,89,12,.88)}
+#mc button.w{height:64px;font-size:14px}
+#mc #mrs{width:61px;height:61px;font-size:12px;border-radius:13px}
+#mt{position:fixed;top:46px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:15}
+#mc #mt button{width:auto;height:30px;padding:0 9px;font-size:11px;border-radius:15px;white-space:nowrap}
+@media (max-width:420px){#mc .mg button{width:62px;height:62px}#mc .mg button.w{height:54px;font-size:12px}#mc #mrs{width:50px;height:50px;font-size:11px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="tg"><button id="bs" title="Sound effects">&#128266;</button></div>
+<div id="mc"><div id="ml" class="mg"><div class="rw"><button data-k="KeyS" class="w" aria-label="Brake">BRAKE</button><button data-k="KeyE" class="w pw" aria-label="Special power">POWER</button></div><button data-k="KeyA" aria-label="Steer left">&#9664;</button></div><div id="mr" class="mg"><div class="rw"><button data-k="KeyE" class="w pw" aria-label="Special power">POWER</button><button data-k="KeyS" class="w" aria-label="Brake">BRAKE</button></div><button data-k="KeyD" aria-label="Steer right">&#9654;</button></div><div id="mm" class="mg"><button id="mrs">RESET</button></div><div id="mt"><button id="mps">&#10074;&#10074; Pause</button><button id="map">Autopilot</button></div></div>
+<div id="ov"></div>
+<script>
+// ===== CONFIG (scale: 10 px = 1 m; KM converts px/s to km/h) =====
+const CFG={LAPS:1,WALL:220,N:3000,ROTATE:true,KM:.36,AG:640,MINLEN:62000,PW:true,TAUNT:true,SAME:false};
+const N=CFG.N,STEP=1/60,KM=CFG.KM;
+const cv=document.getElementById('c'),ov=document.getElementById('ov');let ctx=cv.getContext('2d');
+let W,H,DPR;function resize(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}
+addEventListener('resize',resize);resize();
+const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
+const cl=w=>Math.max(-9,Math.min(9,w));
+const fmt=s=>s>1e8?'\u2013':(s/60|0)+':'+(s%60).toFixed(1).padStart(4,'0');
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+
+// ===== 5 TRACKS (units of 1000 px, each starts on a 500 m+ straight, auto-scaled to 6 km+) =====
+const TR=[
+{n:'Palm Coast Circuit',env:{g1:'#2f8f3a',g2:'#237a32',t1:'#1d6b2a',t2:'#46a24a',h:128,deco:'palm'},p:[[0,0],[5.2,0],[8,0],[9.8,1.2],[9.8,3.2],[8.2,4.2],[6.2,3.9],[4.8,5],[5.4,6.6],[7.2,7.6],[8.4,9.2],[7.6,11],[5.4,11.6],[3.4,10.6],[1.6,11.4],[-.8,12.2],[-3.5,12.6],[-6.5,12.6],[-8.5,11],[-8.5,8.5],[-7.4,6.2],[-8.4,4],[-8.2,1.6],[-6.6,.2],[-4.5,0]]},
+{n:'Grand Speedway',env:{g1:'#9a9684',g2:'#807c6a',t1:'#555',t2:'#777',h:50,deco:'none'},p:[[0,0],[5.5,0],[10,0],[13,0],[14.8,1.2],[15.2,3.2],[14,4.6],[12.2,5],[11.2,6.2],[12,7.6],[14,8.4],[15.4,10.2],[15,12.4],[13,13.8],[10,14.2],[6,14.2],[2,14.4],[-2,14.2],[-5,13],[-6.8,10.8],[-6.6,8.2],[-4.8,6.6],[-4,4.6],[-5.4,3],[-6.8,1.6],[-6.2,.4],[-4.5,0]]},
+{n:'Hungary Hills',env:{g1:'#a9a24a',g2:'#8c8838',t1:'#5b6b2a',t2:'#85a03c',h:58,deco:'round'},p:[[0,0],[5.5,0],[8.5,0],[10.5,-1.6],[11,-3.8],[9.6,-5.6],[7.6,-6.4],[6.6,-8.4],[7.6,-10.4],[10,-11.4],[12.6,-10.4],[14.2,-8.2],[16.6,-7.6],[18.4,-9],[19.8,-7.4],[19.6,-4.8],[17.4,-3.4],[16.6,-1],[18.4,1.2],[18.2,3.8],[16,5.2],[13.6,4.4],[12,6.2],[12.4,8.6],[10.4,10],[8,9.2],[6.2,10.4],[4,9.6],[2.4,11.4],[-.4,12.2],[-3.2,11],[-4.6,8.4],[-4.4,5.6],[-6.2,3.6],[-6,1.4],[-4.5,0]]},
+{n:'Marina Street',env:{g1:'#6a7682',g2:'#4a545e',t1:'#2f3a44',t2:'#7d8fa0',h:210,deco:'block'},p:[[0,0],[5.5,0],[10,0],[12,0],[13.2,1.2],[13.2,3.4],[12,4.6],[9.8,4.6],[8.6,5.8],[8.6,8],[10,9.2],[12.8,9.2],[14,10.4],[14,13],[12.6,14.2],[9.6,14.2],[8.2,15.4],[8.2,17.6],[6.8,18.8],[3.6,18.8],[2.4,17.6],[2.4,15],[1,13.8],[-1.6,13.8],[-2.8,12.6],[-2.8,10],[-4.2,8.8],[-6.6,8.8],[-7.8,7.4],[-7.8,3.6],[-6.8,1.4],[-4.5,0]]},
+{n:'Alpine Serpentine',env:{g1:'#5e8f6a',g2:'#3f6b52',t1:'#1f4d3a',t2:'#2e7a57',h:150,deco:'pine'},p:[[0,0],[5.5,0],[9,0],[11.5,.6],[13.4,2.2],[13.6,4.6],[11.6,6],[9,5.4],[7,6.8],[7,9.2],[9,10.6],[11.8,10.2],[13.8,11.6],[14.2,14.2],[12.4,16.2],[9.6,16.6],[7.2,15.4],[5,16.6],[2.4,16.2],[.6,14.2],[-1.8,13.4],[-3.8,14.6],[-6.2,13.8],[-7.6,11.4],[-6.8,8.8],[-4.4,8],[-3,6],[-4.4,4],[-6.8,3.4],[-7.4,1],[-6,-.2],[-4.5,0]]}];
+let T,ANG,NX,NY,SV,HW,PR,PG,PW,KL,KR,TREES,SPEC,ZN,LEN,SP,MN,selT=0;
+function cr(a,b,c,d,t){const t2=t*t,t3=t2*t;return[0,1].map(i=>.5*(2*b[i]+(-a[i]+c[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t2+(-a[i]+3*b[i]-3*c[i]+d[i])*t3))}
+function build(i){
+ selT=i;const P=TR[i].p.map(p=>[p[0]*1000,p[1]*1000]),M=P.length,dn=[];
+ for(let a=0;a<M;a++)for(let s=0;s<80;s++)dn.push(cr(P[(a+M-1)%M],P[a],P[(a+1)%M],P[(a+2)%M],s/80));
+ const cum=[0];for(let j=1;j<=dn.length;j++){const a=dn[j-1],b=dn[j%dn.length];cum.push(cum[j-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+ const k=Math.max(1,CFG.MINLEN/cum[cum.length-1]);if(k>1){dn.forEach(p=>{p[0]*=k;p[1]*=k});for(let j=0;j<cum.length;j++)cum[j]*=k}
+ LEN=cum[cum.length-1];SP=LEN/N;T=[];
+ {let j=0;for(let q=0;q<N;q++){const d=q*SP;while(cum[j+1]<d)j++;const f=(d-cum[j])/(cum[j+1]-cum[j]),a=dn[j],b=dn[(j+1)%dn.length];T.push({x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f})}}
+ ANG=T.map((p,q)=>{const a=T[(q+1)%N],b=T[(q+N-1)%N];return Math.atan2(a.y-b.y,a.x-b.x)});
+ NX=ANG.map(a=>-Math.sin(a));NY=ANG.map(a=>Math.cos(a));
+ SV=ANG.map((a,q)=>{let s=0;for(let d=-3;d<=3;d++)s+=Math.abs(wrap(ANG[(q+d+1+N)%N]-ANG[(q+d+N)%N]));return Math.max(150,Math.min(1000,Math.sqrt(CFG.AG/Math.max(s/7/SP,1e-6))))});
+ // width: 200 px minimum, extra only where the turn exceeds 40 degrees (inner angle < 140 degrees)
+ const m=Math.round(600/SP),sm=Math.round(300/SP),hr=ANG.map((a,q)=>Math.min(1,Math.max(0,(Math.abs(wrap(ANG[(q+m)%N]-ANG[(q-m+N)%N]))-.7)/.5)));
+ HW=hr.map((v,q)=>{let s=0;for(let d=-sm;d<=sm;d++)s+=hr[(q+d+N)%N];return 100+80*s/(2*sm+1)});
+ const band=f=>{const p=new Path2D();for(let q=0;q<N;q++){const x=T[q].x+NX[q]*f(q),y=T[q].y+NY[q]*f(q);q?p.lineTo(x,y):p.moveTo(x,y)}p.closePath();for(let q=N-1;q>=0;q--){const x=T[q].x-NX[q]*f(q),y=T[q].y-NY[q]*f(q);q===N-1?p.moveTo(x,y):p.lineTo(x,y)}p.closePath();return p};
+ const edge=s=>{const p=new Path2D();for(let q=0;q<N;q++){const x=T[q].x+NX[q]*s*HW[q],y=T[q].y+NY[q]*s*HW[q];q?p.lineTo(x,y):p.moveTo(x,y)}p.closePath();return p};
+ PW=band(q=>HW[q]+CFG.WALL+8);PG=band(q=>HW[q]+CFG.WALL);PR=band(q=>HW[q]);KL=edge(1);KR=edge(-1);
+ // crowd only along the start/finish straight
+ ZN=T.map((_,q)=>{const s=(((q+N/2)%N)-N/2)*SP;return s>-1500&&s<3500?1:0});
+ SPEC=[];for(let s=-1500;s<3500;s+=SP*2){const q=((Math.round(s/SP)%N)+N)%N;for(const sd of[-1,1])for(let j=0;j<4;j++){const d=HW[q]+CFG.WALL+16+Math.random()*28,al=(Math.random()-.5)*SP*2;SPEC.push({x:T[q].x+NX[q]*sd*d+Math.cos(ANG[q])*al,y:T[q].y+NY[q]*sd*d+Math.sin(ANG[q])*al,l:30+Math.random()*50,p:Math.random()*6})}}
+ SPEC=SPEC.filter(q=>{for(let j=0;j<N;j+=4)if(Math.hypot(T[j].x-q.x,T[j].y-q.y)<HW[j]+CFG.WALL+10)return false;return true});   // crowd never on the road or off-road of ANY track section
+ // non-overlapping trees (spatial hash + clearance from every road section)
+ TREES=[];const gh={};let tries=0;
+ while(TR[i].env.deco!=='none'&&TREES.length<LEN/90&&tries++<LEN/25){const q=Math.random()*N|0,sd=Math.random()<.5?-1:1,d=HW[q]+CFG.WALL+70+Math.random()*500,r=14+Math.random()*14,x=T[q].x+NX[q]*sd*d,y=T[q].y+NY[q]*sd*d,cx=Math.floor(x/120),cy=Math.floor(y/120);
+  let ok=true;for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1&&ok;b++){const l=gh[(cx+a)+','+(cy+b)];if(l)for(const o of l)if(Math.hypot(o.x-x,o.y-y)<o.r+r+8){ok=false;break}}
+  if(ok)for(let j=0;j<N;j+=4)if(Math.hypot(T[j].x-x,T[j].y-y)<HW[j]+CFG.WALL+50+r){ok=false;break}
+  if(ok){const tr={x,y,r};TREES.push(tr);(gh[cx+','+cy]=gh[cx+','+cy]||[]).push(tr)}}
+ MN=[1e9,1e9,-1e9,-1e9];T.forEach(p=>{MN[0]=Math.min(MN[0],p.x);MN[1]=Math.min(MN[1],p.y);MN[2]=Math.max(MN[2],p.x);MN[3]=Math.max(MN[3],p.y)});
+}
+
+// ===== ROAD SURFACE / WEATHER / ENVIRONMENT =====
+let SURF=0,WEA=0;
+const ROADC=['#44484e','#8a6a43','#6c7076'];
+const ENV=[{g1:'#2f7d32',g2:'#255c28',t1:'#1b4d1f',t2:'#2b7a2f',h:125},{g1:'#2a6a35',g2:'#1d4a28',t1:'#173f20',t2:'#256a30',h:130},{g1:'#e9eff3',g2:'#cfd9e0',t1:'#2d4a3a',t2:'#e8f0f2',h:205}];
+function fx(c){const gn=Math.max(0,Math.min(1,(c.g-1.7)/.6)),hl=100-c.hp;let g=1,top=1,acc=1,br=1;
+ if(SURF===1)top*=.72+.2*gn;                                   // dirt: lower grip = bigger top-speed loss
+ if(SURF===2){g*=1-.45*Math.min(1,Math.hypot(c.vx,c.vy)/c.top0);acc*=.6+.4*gn}  // uneven: grip falls with speed, low grip = low accel
+ if(WEA===1){if(SURF===0)g*=.78;else if(SURF===1)top*=.88;else acc*=.85}
+ if(WEA===2){if(SURF===0)br*=.45;else if(SURF===1)br*=1.4;else{g*=.8;acc*=1.15}}
+ return{g:g*c.g,top:top*(1-.002*hl),acc:acc*(1-.0005*hl),br}}   // health: -0.2% speed, -0.05% accel per HP lost
+// off-road (between road edge and wall): sunny -30% speed | rain -45% speed, +30% braking, -10% accel | snow +25% on the -30% base (=-12.5%), -80% braking, -65% accel
+const OFF0={top:1,brk:1,acc:1};
+function offFx(){return WEA===1?{top:.55,brk:1.3,acc:.9}:WEA===2?{top:.7*1.25,brk:.2,acc:.35}:{top:.7,brk:1,acc:1}}
+
+// ===== 8 VEHICLES: top km/h, 0-100 s, grip, strength 0-15 (power = speed x strength), size px =====
+const VEH=[
+{n:'Ferrari',k:'ferrari',pn:'Overdrive',pd:'2 s, +80 km/h, 1.5x grip, impacts never cut its speed',t:'sedan',c:'#e03131',top:330,t0:3.0,g:1.75,S:3,L:48,W:21},
+{n:'Audi',k:'audi',pn:'Perfect Line',pd:'4 s, perfect grip, max acceleration, +125 km/h fading',t:'muscle',c:'#f08c00',top:320,t0:3.3,g:1.8,S:5,L:50,W:22},
+{n:'Myvi',k:'myvi',pn:'Leapfrog',pd:'4 s, drive through cars and spin them round (+40 km/h fading for 1.5 s per car flipped), +45 km/h',t:'hatch',c:'#20c997',top:295,t0:4.0,g:2.05,S:4,L:42,W:20},
+{n:'Nissan GT',k:'nissan',pn:'Immunity',pd:'4.5 s, immune to conditions, pushes and knocks, +20 km/h fading',t:'rally',c:'#1971c2',top:305,t0:4.2,g:2.2,S:6,L:44,W:20},
+{n:'Jaecoo',k:'jaecoo',pk:'f150',pn:'Slow Field',pd:'4.5 s, instant 140 px shock (-40% speed), then a 125 px field: rivals inside have 65% shaved off their max speed (the cap lifts gradually over 2 s once they leave), +35 km/h',t:'suv',c:'#2f9e44',top:285,t0:5.2,g:2.0,S:9,L:50,W:24},
+{n:'F-150',k:'f150',pk:'jaecoo',pn:'Oil Slick',pd:'5 s, oil trail (each patch fades out in 2 s) zeroes rival grip, perfect grip, instant top speed, +30 km/h fading',t:'pickup',c:'#c2255c',top:275,t0:5.8,g:2.05,S:11,L:56,W:24},
+{n:'Renntransporter',k:'renn',pn:'Barrier',pd:'5 s, 65 px max-strength shield (collapses in 1 s when switched off) + instant 140 px knock-away blast on activation, perfect grip, +50 km/h fading, strength 50 while on (super knock)',t:'semi',c:'#495057',top:265,t0:6.5,g:2.3,S:14,L:84,W:26},
+{n:'AMG 6x6',k:'amg',pn:'Crusher',pd:'6.5 s, 2x size, touching crushes rivals, +120 km/h fading',t:'monster',c:'#7048e8',top:260,t0:7.0,g:2.15,S:15,L:54,W:32}];
+let V0=260/KM;   // rolling-start speed = slowest top speed
+let selC=0;
+
+let cars=[],pl,state='menu',prevState='',cd=0,goT=0,t=0,shake=0,skids=[],parts=[],shown=false,cdN=0,endT=null,sfxTop=0,sfxLeft=0,mtLeft=0;
+const keys={};let AP=false;
+addEventListener('keydown',e=>{keys[e.code]=true;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='Escape')togglePause();if(e.code==='KeyP'&&!e.repeat&&(state==='race'||state==='countdown'||state==='finished'))AP=!AP;if(e.code==='KeyQ'&&!AP&&state==='race'&&!pl.gone&&pl.noRst<=0){pl.respawn();pl.inv=3}});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+// braking: 100-0 km/h takes 7 s on first touch; every ms the pedal stays down shortens it, down to 2 s after RAMP seconds (then capped)
+const RAMP=3,brakeA=h=>(100/KM)/(7-5*Math.min(1,h/RAMP));
+// collision power = strength x speed^1.5 (normalised): speed counts far more than before, so a full-speed Ferrari (~1800) outweighs an AMG 6x6 crawling at 30% speed (~1030)
+const pwr=c=>c.S*100*Math.pow(Math.max(30,Math.hypot(c.vx,c.vy)*KM)/100,1.5);
+function dmg(c,vn,k){if(c.inv>0||c.god>0||immune(c)||vn*KM<12||t-c.hitT<.15)return;c.hp=Math.max(0,c.hp-vn*KM*.12*k);c.hitT=t}
+
+// ===== CAR =====
+class Car{
+ constructor(v,isP){Object.assign(this,{name:v.n,spk:v.pk||v.k,pn:v.pn,color:v.c,t:v.t,L:v.L,W:v.W,S:v.S,g:v.g,bk:(v.g-.8)/v.g,r:v.W/2,top0:v.top/KM,acc:(100/KM)/v.t0*1.01,
+  o:[-(v.L/2-v.W/2),0,v.L/2-v.W/2],x:0,y:0,a:0,vx:0,vy:0,w:0,vf:0,vl:0,idx:0,lap:-1,p:0,fin:false,finT:0,gone:false,still:0,lapT:0,best:1e9,laps:[],
+  th:0,br:0,bh:0,brk:false,st:0,hb:0,offT:0,revT:0,tl:0,gl:0,spc:0,spOn:0,god:0,sz:1,oil:0,sl:0,noRst:0,leapT:-9,crT:-9,spinRem:0,spinDir:1,knT:-9,knR:0,knx:0,kny:0,rag:0,rbT:0,mvB:0,vk:1,cf:1,pon:false,eHeld:false,tmax:.2*1.35/(v.g-.8),pt:0,pm0:0,sT:0,sM:0,wrong:false,boost:1,aboost:1,off:false,dist:0,hp:100,hitT:-9,inv:0,hold:0,hd:0,lw:null,rs:0,ln:0,nextM:5,mistU:0,ph:Math.random()*6,
+  skill:isP?1:.97+Math.random()*.06,corner:isP?1:.93+Math.random()*.07,lane:(Math.random()-.5)*110,ag:VEH.indexOf(v)/(VEH.length-1)});this.pw=this.acc}   // ag = aggression 0..1 by vehicle: Ferrari 0 (most avoiding) up to AMG 6x6 1 (most aggressive)
+ step(dt){
+  const K=this.spOn>0?this.spk:'',nis=K==='nissan',F=nis?{g:this.g,top:1,acc:1,br:1}:fx(this),O=(this.off&&!nis&&K!=='ferrari')?offFx():OFF0,sx=spX(this);
+  const top=K==='ferrari'?this.top0*this.boost+sx:this.top0*F.top*O.top*this.boost*(1-this.tl)+sx;   // Ferrari: zero speed loss of any kind
+  const gr=K==='ferrari'?top/(this.top0*this.boost):1,gg=((K==='audi'||K==='jaecoo'||K==='renn')?2.8:K==='ferrari'?this.g*1.5:(F.g*(1-this.gl)*(1-Math.min(1,this.oil/2))))*gr,aL=gg*CFG.AG*(this.off?.6:1);   // perfect grip / oil = zero grip
+  this.bh=this.br?this.bh+dt:Math.max(0,this.bh-4*dt);   // how long the brake has been held (resets ~0.75 s after release)
+  if(this.spinRem>0){const d=Math.min(this.spinRem,Math.PI/.6*dt);this.a+=d*this.spinDir;this.spinRem-=d}   // Myvi leapfrog: animated half-turn into reverse (0.6 s)
+  if(this.rag>0){   // ragdoll: no drive, no grip, no steering; the launch velocity bleeds off while the car tumbles
+   this.vk=1;this.rag-=dt;const k=fzOn(this)?1:Math.exp(-1.6*dt);this.vx*=k;this.vy*=k;this.a+=this.w*dt;this.w*=Math.exp(-1.5*dt);this.x+=this.vx*dt;this.y+=this.vy*dt;
+   const c0=Math.cos(this.a),s0=Math.sin(this.a);this.vf=this.vx*c0+this.vy*s0;this.vl=-this.vx*s0+this.vy*c0;this.lw=null;return}
+  if(this.knR>0){const d=Math.min(this.knR,3600*dt);this.x+=this.knx*d;this.y+=this.kny*d;this.knR-=d}   // knocked: slides away from the hit (speed itself is zero)
+  if(this.vk>1){this.vx*=this.vk;this.vy*=this.vk;this.vk=1}   // Slow Field: give back the speed the field was holding down (the car's true speed kept evolving underneath)
+  this.a+=this.w*dt;this.w*=Math.exp(-4*dt);
+  let c=Math.cos(this.a),s=Math.sin(this.a),vf=this.vx*c+this.vy*s;
+  // yaw rate limited by lateral grip / speed: faster = harder to turn, more grip = easier
+  this.a+=this.st*Math.min(2.4,aL/Math.max(Math.abs(vf),60))*Math.min(1,Math.abs(vf)/120)*Math.sign(vf||1)*dt;
+  c=Math.cos(this.a);s=Math.sin(this.a);vf=this.vx*c+this.vy*s;let vl=-this.vx*s+this.vy*c;
+  let acc=this.th*this.pw*F.acc*O.acc*this.aboost*(K==='audi'?8:sx>0?3:1)*Math.max(0,1-Math.pow(Math.max(0,vf)/top,6));
+  if(this.br){if(vf>8)acc-=brakeA(this.bh)*this.br*Math.min(1,gg*this.bk*1.1)*F.br*O.brk;else if(vf>-150)acc-=400*this.br}
+  acc-=(this.off?Math.max(0,vf-top)*2.5:0)+((this.tl>0||this.sl>0)?Math.max(0,vf-top)*3:Math.max(0,vf-top)*.8)+vf*(.004+(this.th||this.br?0:.35*F.br));
+  if(this.hb)acc-=vf*.5;
+  vf+=acc*dt;
+  if(this.spOn>0&&(K==='ferrari'?!this.hb:dur(this)-this.spOn<.3)&&!this.br&&vf<top)vf=Math.min(top,Math.max(vf,0)+top/.3*dt);   // special power: any car reaches its max speed within 0.3 s of activation
+  const sl=Math.abs(vl),mag=vf*vf+vl*vl;
+  vl*=Math.exp(-(2+8*gg*gg)*(this.hb?.3:1)*dt);
+  vf=Math.sign(vf||1)*Math.sqrt(Math.max(0,mag-vl*vl));   // slip is converted to forward speed: turning never costs speed
+  if(K==='ferrari')this.cf=1;else if(this.sl>0)this.cf=Math.max(.35,this.cf-3.25*dt);else this.cf=Math.min(1,this.cf+.325*dt);   // the cap closes in over 0.2 s when a car enters the field, and takes 2 s to lift once it leaves
+  if(this.cf<1&&K!=='ferrari'){const m2=Math.sqrt(vf*vf+vl*vl),cap=top*this.cf;if(m2>cap){this.vk=m2/cap;vf/=this.vk;vl/=this.vk}}   // Slow Field: max speed is shaved by 65% (the car's true speed is kept, see vk)
+  this.vx=vf*c-vl*s;this.vy=vf*s+vl*c;this.x+=this.vx*dt;this.y+=this.vy*dt;this.vf=vf;this.vl=vl;
+  if(sl>60||(this.hb&&vf>150)||(this.br&&vf>300)){
+   const hh=this.L*.3,w=this.W*.4,cur=[this.x-hh*c+w*s,this.y-hh*s-w*c,this.x-hh*c-w*s,this.y-hh*s+w*c];
+   if(this.lw){skids.push([this.lw[0],this.lw[1],cur[0],cur[1]],[this.lw[2],this.lw[3],cur[2],cur[3]]);if(skids.length>900)skids.splice(0,2)}this.lw=cur}else this.lw=null;
+ }
+ track(){
+  let best=1e18,bi=this.idx;
+  for(let d=-25;d<=45;d++){const k=(this.idx+d+N)%N,dx=this.x-T[k].x,dy=this.y-T[k].y,q=dx*dx+dy*dy;if(q<best){best=q;bi=k}}
+  const diff=bi-this.idx;
+  if(diff<-N/2){this.lap++;if(this.lap>=1){const lt=t-this.lapT;this.laps.push(lt);this.best=Math.min(this.best,lt)}this.lapT=t;
+   if(this.lap>=CFG.LAPS&&!this.fin){this.fin=true;this.finT=t;this.gone=true;this.vx=this.vy=0}}
+  else if(diff>N/2)this.lap--;
+  this.idx=bi;this.dist=Math.sqrt(best);this.off=this.dist>HW[bi];this.p=this.lap*N+bi;this.wrong=Math.abs(wrap(this.a-ANG[bi]))>Math.PI/2;
+ }
+ wall(){
+  const WD=HW[this.idx]+CFG.WALL;
+  if(this.dist>WD){let nx=T[this.idx].x-this.x,ny=T[this.idx].y-this.y;const d=Math.hypot(nx,ny)||1;nx/=d;ny/=d;
+   this.x+=nx*(this.dist-WD);this.y+=ny*(this.dist-WD);
+   const vn=this.vx*nx+this.vy*ny,s0=Math.hypot(this.vx,this.vy);
+   if(vn<0)mirrorTo(this,nx,ny,this.vf<0?-1:1);   // n points from the car back toward the road
+   if(vn<0&&fzOn(this)){   // Ferrari Overdrive: slight bounce off the wall, speed kept (it glances along the wall), grip untouched
+    let tx=this.vx-vn*nx,ty=this.vy-vn*ny,tm=Math.hypot(tx,ty);
+    if(tm<.2*Math.max(s0,(this.br||this.hb)?0:fzTop(this))){tx=Math.cos(ANG[this.idx]);ty=Math.sin(ANG[this.idx]);const dn=tx*nx+ty*ny;tx-=dn*nx;ty-=dn*ny;tm=Math.hypot(tx,ty)||1}
+    const sM=(this.br||this.hb)?s0:Math.max(s0,fzTop(this)),b=Math.min(.3*-vn,.5*sM),tv=Math.sqrt(Math.max(0,sM*sM-b*b));
+    this.vx=tx/tm*tv+nx*b;this.vy=ty/tm*tv+ny*b;this.w+=(Math.random()-.5)*1.5;dmg(this,-vn,1);impact(this.x,this.y,-vn,this===pl,'wall')}
+   else if(vn<0){const im=immune(this);this.vx-=(im?1:1.3)*vn*nx;this.vy-=(im?1:1.3)*vn*ny;if(!im){this.vx*=.85;this.vy*=.85;this.w+=(Math.random()-.5)*1.5}dmg(this,-vn,1);impact(this.x,this.y,-vn,this===pl,'wall')}}
+ }
+ respawn(){if(this.noRst>0)return;const k=this.idx;this.oil=0;this.x=T[k].x;this.y=T[k].y;this.a=ANG[k];this.vx=this.vy=this.w=0;this.still=0;this.inv=3;this.offT=this.revT=this.pt=0;this.tl=this.gl=0;this.bh=0;this.brk=false;this.hold=0;this.spinRem=0;this.knR=0;this.rag=0;this.vk=1}   // 3 s ghost mode after any reset
+}
+function impact(x,y,m,isP,k){
+ if(m<250)return;hit(Math.hypot(x-pl.x,y-pl.y),m,k);
+ for(let i=0;i<Math.min(12,m/80|0);i++){const a=Math.random()*6.28,s=100+Math.random()*350;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.4+Math.random()*.3})}
+ if(isP)shake=Math.max(shake,Math.min(12,m/70));
+}
+// ===== PUSH SYSTEM (v4): no knocks or bounces. The stronger car shoves the weaker one aside; the weaker loses grip and yaws by the angle it is pushed.
+// gap = 1 - weaker/stronger power. A weaker car pushing a stronger one barely registers (effect ~ ratio^6). Side-by-side rubbing keeps pressing the weaker car away.
+const immune=c=>c.spOn>0&&c.spk==='nissan';
+function mirrorTo(c,nx,ny,sg,k){   // turn the car away from a surface like a mirror: its heading is reflected about the surface (animated), so it never keeps turning into it
+ const hx=Math.cos(c.a)*sg,hy=Math.sin(c.a)*sg,hn=hx*nx+hy*ny;if(hn>=0)return;
+ const tgt=Math.atan2(hy-2*hn*ny,hx-2*hn*nx)+(sg<0?Math.PI:0),d=wrap(tgt-c.a);c.spinDir=d<0?-1:1;c.spinRem=Math.min(Math.abs(d)*(k||1),2.5*Math.PI);c.w=0}
+const fzOn=c=>c.spOn>0&&c.spk==='ferrari',fzTop=c=>c.top0*c.boost+spX(c);   // Ferrari Overdrive: no impact of any kind costs it speed
+function keepSp(c,s0,d0){const s1=Math.hypot(c.vx,c.vy);if(s0<1||s1>=s0)return;let dx,dy;if(s1>.05*s0){dx=c.vx/s1;dy=c.vy/s1}else{dx=d0[0];dy=d0[1]}c.vx=dx*s0;c.vy=dy*s0}   // collisions resolve as normal (bounce, spin, push, knock); afterwards the speed it had before the hit is restored along whatever direction the hit gave it
+const fieldR=c=>125,rennR=c=>c.spOn>0?RB:RB*Math.max(0,c.rbT),rennOn=c=>c.spk==='renn'&&(c.spOn>0||c.rbT>0),shape=c=>rennOn(c)?{o:[0],r:rennR(c)}:{o:c.o.map(v=>v*c.sz),r:c.r*c.sz};
+const powerOf=c=>rennOn(c)?1e7:pwr(c);
+function crush(Y,x,y,K){if(t-Y.crT<1.5)return;if(K)pwHit(K,Y);Y.crT=t;Y.noRst=5;Y.hp=0;Y.spc=0;const fz=fzOn(Y);Y.spOn=0;if(!fz)Y.vx=Y.vy=0;Y.w=0;Y.hitT=t;impact(x,y,1200,Y===pl,'wall')}
+// knock (Renntransporter barrier, or AMG 6x6 touching a barrier): ragdoll launch.
+// launch = (bonus knock + closing speed) scaled by lightness (strength 3 flies furthest, 15 barely moves) + a share of the knocker's own speed, added on top of the victim's own (reduced) speed.
+// spin comes from where and at what angle the hit lands (off-centre hits, and heavier cars, are thrown more off angle); damage grows with the hit and is worse from the side.
+// the car then tumbles with no drive or grip for ~1.4 s, its grip recovers slowly, and it cannot reset for 5 s. A fast launch drives light cars into the wall, which hurts again.
+function knock(Y,R,mm,bp,rv,cx,cy){
+ Y.x+=mm[0]*bp;Y.y+=mm[1]*bp;
+ if(t-Y.knT>.6){Y.knT=t;pwHit(R,Y);
+  const cvg=Math.max(0,-rv),mf=Math.pow(3/Y.S,.6),Rs=rennOn(R)?50:R.S,kf=Math.pow(Rs/15,.6),J=(450+.8*cvg)*mf*kf;   // Renntransporter strength is 50 while the barrier is up (the normal cap is 15): super knock
+  let vx=Y.vx*.4+mm[0]*J+R.vx*.45*mf,vy=Y.vy*.4+mm[1]*J+R.vy*.45*mf;const m=Math.hypot(vx,vy);const cap=rennOn(R)?2200:1700;if(m>cap){vx*=cap/m;vy*=cap/m}
+  Y.vx=vx;Y.vy=vy;
+  const rx=cx-Y.x,ry=cy-Y.y,off=Math.max(-1,Math.min(1,(rx*mm[1]-ry*mm[0])/(Y.L*.5))),sf=1+(Y.S-3)/6,al=wrap(Math.atan2(mm[1],mm[0])-Y.a),ang=Math.abs(Math.sin(al)),sg=off?Math.sign(off):(Math.random()<.5?-1:1);
+  Y.w=Math.max(-14,Math.min(14,3*(off*3*(J/700)*sf+(Math.random()-.5)*1.5)));   // 3x the turning angle
+  Y.rag=fzOn(Y)?0:1.4;Y.knR=0;mirrorTo(Y,mm[0],mm[1],Y.vf<0?-1:1,3);
+  if(Y.inv<=0&&Y.god<=0&&t-Y.hitT>.15){Y.hp=Math.max(0,Y.hp-(cvg*.7+J*.15)*KM*.12*(.8+.8*ang)*(.6+.4*mf));Y.hitT=t}
+  impact(cx,cy,J,Y===pl||R===pl,'car')}
+ if(!fzOn(Y)){Y.gl=1;Y.noRst=Math.max(Y.noRst,5)}}
+function collide(A,B){
+ if(A.gone||B.gone||A.inv>0||B.inv>0)return;   // ghosted (just reset) cars pass straight through
+ const sA=shape(A),sB=shape(B);let bp=0,n=null,cx=0,cy=0;
+ for(const oa of sA.o)for(const ob of sB.o){
+  const ax=A.x+Math.cos(A.a)*oa,ay=A.y+Math.sin(A.a)*oa,bx=B.x+Math.cos(B.a)*ob,by=B.y+Math.sin(B.a)*ob,dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),R=sA.r+sB.r;
+  if(d<R&&d>0&&R-d>bp){bp=R-d;n=[dx/d,dy/d];cx=(ax+bx)/2;cy=(ay+by)/2}}
+ if(!n)return;
+ let rv=null;   // same cars only: a car's rear end is its weak spot. rv = the car whose rear was hit (the other car's front touched it)
+ if(CFG.SAME){const lA=(cx-A.x)*Math.cos(A.a)+(cy-A.y)*Math.sin(A.a),lB=(cx-B.x)*Math.cos(B.a)+(cy-B.y)*Math.sin(B.a);
+  if(lB<-B.L*.15&&lA>0)rv=B;else if(lA<-A.L*.15&&lB>0)rv=A}
+ const kA=(A.spOn>0||rennOn(A))?A.spk:'',kB=(B.spOn>0||rennOn(B))?B.spk:'';
+ if((kA==='amg'&&kB==='renn')||(kA==='renn'&&kB==='amg')){const G=kA==='amg'?A:B,Rn=G===A?B:A,mm=G===A?n:[-n[0],-n[1]],rv=(Rn.vx-G.vx)*mm[0]+(Rn.vy-G.vy)*mm[1];knock(Rn,G,mm,bp,rv,cx,cy);return}   // the barrier is not crushed: the Renntransporter is knocked instead
+ if(kA==='amg'&&(rv===B||(!immune(B)&&B.god<=0))){crush(B,cx,cy,A);return}   // AMG 6x6 crusher: any touch resets the other car to 0 HP / 0 special / 0 speed, then the AMG drives straight over it - no bump, no push
+ if(kB==='amg'&&(rv===A||(!immune(A)&&A.god<=0))){crush(A,cx,cy,B);return}
+ if(kA==='myvi'||kB==='myvi'){let Y=kA==='myvi'?B:A,M=Y===B?A:B;if(kA==='myvi'&&kB==='myvi'&&rv){Y=rv;M=rv===A?B:A}   // two leapfrogging Myvis (same cars): the one whose rear end was hit is flipped by the other
+    // Myvi leapfrog: passes through; the touched car is spun round and cannot reset for 2 s
+  if((rv===Y||!immune(Y))&&(!(Y.spOn>0&&Y.spk==='myvi')||rv===Y)&&t-Y.leapT>1.5){M.mvB=1.5;pwHit(M,Y);Y.leapT=t;Y.spinRem=Math.PI;Y.spinDir=Math.random()<.5?-1:1;if(!(Y.spOn>0&&Y.spk==='ferrari'))Y.noRst=5}return}
+ {const R=(rv&&kA==='renn'&&kB==='renn')?(rv===A?B:A):kA==='renn'?A:kB==='renn'?B:null,Y=R===A?B:A;   // Renntransporter barrier: knocks the other car away
+  if(R&&(!(kA==='renn'&&kB==='renn')||rv)&&(rv===Y||!immune(Y))){const mm=R===A?n:[-n[0],-n[1]],rv=(Y.vx-R.vx)*mm[0]+(Y.vy-R.vy)*mm[1];knock(Y,R,mm,bp,rv,cx,cy);return}}
+ const pA=powerOf(A),pB=powerOf(B);let S=A,Wk=B,pS=pA,pW=pB,m=n;
+ if(rv){S=rv===A?B:A;Wk=rv;m=Wk===B?n:[-n[0],-n[1]];pS=powerOf(S);pW=powerOf(Wk)}   // rear hit (same cars): the car behind is the pusher
+ else if(pB>pA){S=B;Wk=A;pS=pB;pW=pA;m=[-n[0],-n[1]]}   // m points from the stronger car to the weaker
+ const r=rv?Math.min(pW/pS,.45):pW/pS,gap=1-r,iW=rv===Wk?false:immune(Wk),iS=immune(S),eW=iW?0:Math.max(.15,gap),shW=rv?.3:(iW?(iS?.5:0):(iS?1:1-.5*Math.pow(r,4))),shS=1-shW;   // rear hit: the attacker soaks up most of the speed difference, the car in front is not accelerated
+ Wk.x+=m[0]*bp*shW;Wk.y+=m[1]*bp*shW;S.x-=m[0]*bp*shS;S.y-=m[1]*bp*shS;   // the weaker car yields; the stronger barely moves
+ const dv=Math.max(0,-((Wk.vx-S.vx)*m[0]+(Wk.vy-S.vy)*m[1]));   // closing speed
+ Wk.vx+=m[0]*dv*.9*shW;Wk.vy+=m[1]*dv*.9*shW;S.vx-=m[0]*dv*.9*shS;S.vy-=m[1]*dv*.9*shS;   // contact is absorbed, never bounced
+ const fd=Math.max(0,S.vx*m[0]+S.vy*m[1]),pa=(60+.35*fd+.5*dv)*eW*(rv?.35:1)*6*STEP;   // directional force: how hard the stronger car drives into the weaker one
+ Wk.vx+=m[0]*pa;Wk.vy+=m[1]*pa;
+ if(!iS){const q=Math.pow(r,6);S.vx-=m[0]*pa*q;S.vy-=m[1]*pa*q}
+ if(eW>0&&(!fzOn(Wk)||Wk===rv)){Wk.gl=Math.max(Wk.gl,Math.min(.7,Wk.gl+eW*2.5*STEP))}
+ if(rv===Wk&&dv>40&&t-(Wk.rvT||-9)>.4){Wk.rvT=t;const lev=(cx-Wk.x)*m[1]-(cy-Wk.y)*m[0],sg=Math.abs(lev)>.5?Math.sign(lev):(Math.random()<.5?-1:1);Wk.w=Math.max(-12,Math.min(12,Wk.w+sg*Math.min(6,dv/60)));Wk.gl=Math.max(Wk.gl,Math.min(.6,.12+dv/1800))}   // same cars: a rear-ended car is thrown off its line (spin + grip loss), not helped along
+ if(eW>0){const rx=cx-Wk.x,ry=cy-Wk.y;Wk.w=cl(Wk.w+(rx*m[1]-ry*m[0])*.004*eW)}   // loses grip, yaws by where/at what angle it is pushed
+ if(dv*KM>12&&t-Wk.hitT>.15&&t-S.hitT>.15){const D=dv*KM*.12,hurt=(c,d)=>{if(c.inv<=0&&(c===rv||(c.god<=0&&!immune(c))))c.hp=Math.max(0,c.hp-d)};hurt(Wk,D);hurt(S,D/4*r*r);Wk.hitT=S.hitT=t}
+ for(const F of[Wk,S])if(fzOn(F)&&dv>0){const aw=F===Wk?m:[-m[0],-m[1]],bb=Math.min(220,40+.22*dv);F.vx+=aw[0]*bb;F.vy+=aw[1]*bb}   // slight bounce back from the hit (the speed itself is restored afterwards)
+ if(dv>0)impact(cx,cy,dv,A===pl||B===pl,'car');
+}
+
+// ===== AI: avoids contact, protects its ranking, and fights only when a rival threatens its position =====
+// aggression (thr, 0..1) rises as a rival behind it closes in or pulls alongside; it then closes the door and leans into that rival.
+// it also takes out a clearly lighter car that sits in its way. it never fights a much stronger car, never in tight corners, and backs off when hurt.
+// personality: c.ag runs 0..1 along the car list (Ferrari, Audi, Myvi, Nissan GT, Jaecoo, F-150, Renntransporter, AMG 6x6). av = 1 - ag.
+// cautious cars treat almost any car as an obstacle (it must be 2.5x weaker to count as beatable), give way early and wide, keep clear of cars alongside and never fight.
+// aggressive cars treat anything not much stronger as beatable: they hold their line, ram from further out and from a wider angle, defend harder and fight on with less health.
+// ===== AI v6.2: rage, and finding a way past =====
+// Impact powers (Myvi flip, Renntransporter knock, AMG crush): while the power is on the car goes on a rampage and hunts the most vulnerable rival in reach
+const RAGE=new Set(['myvi','renn','amg']);
+function rageTarget(c){
+ let best=null,bs=1e9;const pc=powerOf(c);
+ for(const o of cars){
+  if(o===c||o.gone||o.fin||o.inv>0||o.god>0||immune(o))continue;
+  const d=Math.hypot(o.x-c.x,o.y-c.y);if(d>800)continue;
+  const sc=d*(powerOf(o)<pc?1:2.5)*(.5+.5*o.hp/100)*(o.p>c.p?.8:1);   // weaker, wounded and ahead (in our way) are the tastiest
+  if(sc<bs){bs=sc;best=o}}
+ return best}
+// Passing planner: look at the cars ahead and pick the lane (lateral offset from the road centre) with the most room to go round them.
+// free = there really is a gap. The chosen lane is kept for ~0.6 s so the car commits instead of wobbling.
+function passPlan(c,lo,lim,sp){
+ const cs=Math.cos(c.a),sn=Math.sin(c.a),range=250+sp*.5,bl=[];
+ for(const o of cars){if(o===c||o.gone||o.inv>0)continue;
+  const dx=o.x-c.x,dy=o.y-c.y,f=dx*cs+dy*sn;if(f<-c.L||f>range)continue;
+  bl.push({o,f,ol:(o.x-T[c.idx].x)*NX[c.idx]+(o.y-T[c.idx].y)*NY[c.idx],w:(c.W+o.W)/2+12})}
+ const front=bl.filter(b=>b.f>0&&b.o.p>c.p&&Math.abs(b.ol-lo)<b.w+20).sort((a,b)=>a.f-b.f)[0];   // the car we would run into if we kept our lane
+ if(!front){const al=bl.find(b=>b.f<=0&&b.f>-(c.L+b.o.L)/2-25&&Math.abs(b.ol-lo)<b.w+28);   // still alongside the car we are passing: hold the lane until it is fully behind, do not cut back in
+  return al?{front:al,lane:lo,free:true}:null}
+ const clr=L=>{let m=1e9;for(const b of bl)m=Math.min(m,Math.abs(b.ol-L)-b.w);return m};
+ let lane=null;
+ if(c.paT>t&&clr(c.paL)>10)lane=c.paL;
+ else{let bs=-1e9;for(let i=0;i<=8;i++){const L=-lim+2*lim*i/8,sc=Math.min(clr(L),60)-Math.abs(L-lo)*.25;if(sc>bs){bs=sc;lane=L}}c.paL=lane;c.paT=t+.6}
+ return{front,lane,free:clr(lane)>6}
+}
+function aiDrive(c){
+ const sp=Math.hypot(c.vx,c.vy),k=(c.idx+10+(sp/50|0))%N,F=spF(c),cs=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vf||0,ag=c.ag,av=1-ag,winK=.8+1.7*av,
+  at=d=>(c.idx+Math.round(d/SP)+N)%N,turn=(a,b)=>wrap(ANG[at(b)]-ANG[at(a)]),lim=Math.max(20,HW[k]-35),
+  lo=(c.x-T[c.idx].x)*NX[c.idx]+(c.y-T[c.idx].y)*NY[c.idx],tight=SV[k]<320;
+ const ins=Math.max(-1,Math.min(1,turn(0,350)/.5)),far=Math.max(-1,Math.min(1,turn(350,900)/.5));
+ const off=Math.max(-lim,Math.min(lim,c.lane*HW[k]/100*.5+HW[k]*(.55*ins-.3*far*(1-Math.abs(ins)))+Math.sin(t*.7+c.ph)*8));
+ let tx=T[k].x+NX[k]*off,ty=T[k].y+NY[k]*off,capV=1e9,ram=null,thr=0,rival=null,rage=0;
+ const plan=c.inv<=0?passPlan(c,lo,lim,sp):null;
+ if(plan){const w=Math.max(.35,Math.min(1,1-plan.front.f/(250+sp*.5)+.35)),ln=Math.max(-lim,Math.min(lim,off+(plan.lane-off)*w));   // the closer the car ahead, the harder we commit to the gap
+  tx=T[k].x+NX[k]*ln;ty=T[k].y+NY[k]*ln;
+  if(!plan.free&&plan.front.f<140+40*av)capV=Math.min(capV,Math.hypot(plan.front.o.vx,plan.front.o.vy)+10)}   // no gap: stay behind it instead of crashing into it
+ if(c.inv<=0)for(const o of cars){
+  if(o===c||o.gone||o.inv>0)continue;
+  const dx=o.x-c.x,dy=o.y-c.y,f=dx*cs+dy*sn,sd=-dx*sn+dy*cs,ov=Math.hypot(o.vx,o.vy),wide=(c.W+o.W)/2,gap=Math.abs(o.p-c.p)*SP,win=pwr(c)>=pwr(o)*winK;
+  const range=(70+Math.max(0,vf-ov)*.45+sp*.12)*(.8+.7*av);
+  // (the old fixed side-step is replaced by the passing planner above)
+  if(av>.3&&Math.abs(f)<(c.L+o.L)/2+12&&Math.abs(sd)<wide+16){const sg=sd>0?-1:1;tx+=-sn*sg*40*av;ty+=cs*sg*40*av}   // cautious: keep clear of cars alongside
+  if(!ram&&o.p>c.p&&win&&!(plan&&plan.free)&&c.hp>45-35*ag&&(!tight||ag>.8)&&f>5&&f<170+60*ag&&Math.abs(sd)<wide+14+30*ag&&gap<500)ram=o;   // beatable car in our way: take it out
+  if(o.p<c.p&&gap<300+150*ag&&f>-260&&Math.abs(sd)<wide+90&&ov>vf*.7){const th=(1-gap/(300+150*ag))*(Math.abs(sd)<wide+35?1:.6);if(th>thr){thr=th;rival=o}}}   // rival behind us is closing: ranking under threat
+ if(!ram&&rival&&ag>.12&&thr>.5-.35*ag&&c.hp>=40-30*ag&&(!tight||ag>.8)&&pwr(c)>=pwr(rival)*(1.2-.5*ag)){   // defend: close the door, lean into the rival when alongside
+  const dx=rival.x-c.x,dy=rival.y-c.y,f=dx*cs+dy*sn,sd=-dx*sn+dy*cs,side=sd>0?1:-1,k2=Math.min(1,thr*1.4),push=(Math.abs(f)<(c.L+rival.L)/2+20?80:45)*(.5+ag);
+  tx+=-sn*side*push*k2;ty+=cs*side*push*k2}
+ if(c.inv<=0&&c.spOn>0&&RAGE.has(c.spk)){const tg=rageTarget(c);if(tg){ram=tg;capV=1e9;rage=1}}   // power on: go on a rampage
+ if(ram){tx=ram.x+ram.vx*.15;ty=ram.y+ram.vy*.15}
+ else{const so=(tx-T[k].x)*NX[k]+(ty-T[k].y)*NY[k],cl2=Math.max(-lim,Math.min(lim,so));tx+=NX[k]*(cl2-so);ty+=NY[k]*(cl2-so)}   // never aim at the wall
+ c.st=Math.max(-1,Math.min(1,wrap(Math.atan2(ty-c.y,tx-c.x)-c.a)*2.2));
+ let mul=c.corner*Math.sqrt(F.g)*spG(c)*(rage?1.15:1);
+ if(t>c.nextM){c.mistU=t+1;c.nextM=t+8+Math.random()*10}
+ if(t<c.mistU){mul*=1.1;c.st+=Math.sin(t*9+c.ph)*.2}
+ c.pw=c.acc*c.skill;
+ pilot(c,F,i=>SV[(c.idx+i)%N]*mul,capV);
+}
+
+// ===== BRAKE PLANNER (shared by all AI): simulates a full brake application from the current speed (including the pedal ramp-up),
+// then checks how far past each upcoming corner limit lim(i) it would carry us. Returns the worst overshoot in px (>0 = too late).
+function brakePlan(c,F,vf,lim,n){
+ const G=Math.min(1,F.g*c.bk*1.1)*F.br,sp=[vf],ds=[0];let h=c.brk?c.bh:0,v=vf,d=0;
+ for(let k=0;k<150&&v>60;k++){v=Math.max(0,v-brakeA(h)*G*.1);h+=.1;d+=v*.1;sp.push(v);ds.push(d)}
+ let ex=-1e9;
+ for(let i=0;i<=n;i++){const vi=lim(i);if(vi>=vf)continue;let lo=0,hi=sp.length-1;while(lo<hi){const m=(lo+hi)>>1;if(sp[m]>vi)lo=m+1;else hi=m}
+  ex=Math.max(ex,ds[lo]-i*SP)}
+ return ex}
+function pilot(c,F,lim,capV){
+ const vf=c.vf||0,n=Math.min(N>>1,Math.ceil(3600/SP)),ex=brakePlan(c,F,vf,lim,n)+vf*.12;
+ c.brk=vf>capV||(c.brk?ex>-260:ex>-10);   // latch: start braking when the plan says so, release once there is clear margin
+ c.hb=0;if(c.brk){c.th=0;c.br=1}else{c.th=1;c.br=0}
+}
+
+// ===== AUTOPILOT "IQ" DRIVER (used for the player only): racing line, planned braking, traffic reading, smart contact =====
+function aiPro(c){
+ const sp=Math.hypot(c.vx,c.vy),F=spF(c),cs=Math.cos(c.a),sn=Math.sin(c.a),vf=c.vf||0,
+  sg=Math.sqrt(F.g)*1.02*(c.hp<35?.88:1)*spG(c),at=d=>(c.idx+Math.round(d/SP)+N)%N,turn=(a,b)=>wrap(ANG[at(b)]-ANG[at(a)]),
+  k=(c.idx+10+(sp/50|0))%N;
+ // 1) racing line: hug the inside at the apex, swing wide on the approach to a bigger corner
+ const ins=Math.max(-1,Math.min(1,turn(0,350)/.5)),far=Math.max(-1,Math.min(1,turn(350,900)/.5)),lim=Math.max(20,HW[k]-35);
+ let off=Math.max(-lim,Math.min(lim,HW[k]*(.7*ins-.35*far*(1-Math.abs(ins))))),tx=T[k].x+NX[k]*off,ty=T[k].y+NY[k]*off,ram=null,capV=1e9;
+ // 2) read traffic: shove clearly lighter cars ahead, give way to equal or heavier ones
+ for(const o of cars){if(o===c||o.gone||o.inv>0)continue;const dx=o.x-c.x,dy=o.y-c.y,f=dx*cs+dy*sn,sd=-dx*sn+dy*cs,ov=Math.hypot(o.vx,o.vy);
+  if(f<0||f>190||Math.abs(sd)>(c.W+o.W)/2+18)continue;
+  if(!ram&&SV[k]>300&&o.p>c.p&&pwr(c)>=1.3*pwr(o)&&c.hp>40){ram=o;continue}
+  const sgn=sd>0?-1:1;tx+=-sn*sgn*70;ty+=cs*sgn*70;
+  if(f<120&&Math.abs(sd)<(c.W+o.W)/2+8)capV=Math.min(capV,ov+30)}
+ if(ram){tx=ram.x+ram.vx*.15;ty=ram.y+ram.vy*.15}
+ else{const so=(tx-T[k].x)*NX[k]+(ty-T[k].y)*NY[k],cso=Math.max(-lim,Math.min(lim,so));tx+=NX[k]*(cso-so);ty+=NY[k]*(cso-so)}   // never aim at the wall
+ c.st=Math.max(-1,Math.min(1,wrap(Math.atan2(ty-c.y,tx-c.x)-c.a)*2.2));
+ // 3) braking plan: the speed allowed now is the one that still lets us slow to every upcoming corner's limit
+ c.pw=c.acc;
+ pilot(c,F,i=>SV[(c.idx+i)%N]*sg,capV);
+}
+
+// ===== SPECIAL POWERS (v4): the orange gauge charges only while HP is full, the same rate as HP heals (0.1 per m). Lasts 4 s, drains as it runs. =====
+const racing=()=>state==='race'||state==='finished';   // the race goes on for everybody else after the player crosses the line
+const SPX=.5,SPDUR=6,CHG={'Ferrari':.4,'Audi':.6,'Nissan GT':1,'Myvi':.85,'Jaecoo':1.2,'F-150':1,'Renntransporter':1.5,'AMG 6x6':1.2},DUR={ferrari:2,audi:4,nissan:4.5,myvi:4,f150:4.5,jaecoo:5,renn:5,amg:6.5},dur=c=>DUR[c.spk]||SPDUR,RB=65,BR=140,BLASTS=[],OIL=[],SPC={ferrari:'#ffd43b',audi:'#4dabf7',myvi:'#69db7c',nissan:'#e599f7',jaecoo:'#3bc9db',f150:'#ff922b',renn:'#ffffff',amg:'#ff6b6b'};
+const oilR=q=>q.r*Math.max(0,1-(t-q.t0)/2);   // each oil patch shrinks to nothing over the 2 s after it is laid
+const spX=c=>{const mv=c.mvB>0?40*c.mvB/1.5:0;if(!(c.spOn>0))return mv/KM;   // Myvi: +40 km/h fading over 1.5 s for every car it flips (separate from its power bonus)
+ const r=c.spOn/dur(c);return({ferrari:80,audi:125*r,myvi:45,nissan:20*r,f150:35,jaecoo:30*r,renn:50*r,amg:120*r}[c.spk]||0)/KM+mv/KM};   // bonus top speed: fixed or diminishing (km/h -> px/s)
+function usePower(c){
+ if(!CFG.PW||!racing()||c.gone)return;
+ if(c.spOn>0){c.spOn=0;if(c.spk==='renn')c.rbT=1;beep(440,.1);return}   // toggled off: what is left in the gauge stays and charging resumes from there
+ if(c.spc<100)return;   // can only be launched with a full gauge
+ c.spOn=dur(c);c.rbT=0;beep(880,.12);
+ if(c.spk==='f150'){BLASTS.push({x:c.x,y:c.y,t0:t,r:140,col:'59,201,219'});   // Jaecoo activation shock: everything within 140 px loses 40% of its speed at once
+  for(const o of cars){if(o===c||o.gone||o.inv>0||immune(o)||fzOn(o))continue;if(Math.hypot(o.x-c.x,o.y-c.y)<=140){pwHit(c,o);o.vx*=.6;o.vy*=.6;o.vf*=.6;o.vl*=.6}}}
+ if(c.spk==='renn'){BLASTS.push({x:c.x,y:c.y,t0:t,r:BR,col:'255,255,255'});   // activation blast: everything within 140 px is knocked away at once
+  for(const o of cars){if(o===c||o.gone||o.inv>0||immune(o))continue;const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);if(d>BR||d<1)continue;
+   const mm=[dx/d,dy/d],rv=(o.vx-c.vx)*mm[0]+(o.vy-c.vy)*mm[1];knock(o,c,mm,0,rv,(o.x+c.x)/2,(o.y+c.y)/2)}}
+ if(c.spk==='jaecoo'){const v=c.top0*fx(c).top*c.boost;c.vx=Math.cos(c.a)*v;c.vy=Math.sin(c.a)*v}   // instant max speed
+}
+function specialTick(c,dt){
+ c.mvB=Math.max(0,c.mvB-dt);
+ const on=c.spOn>0;
+ if(c.pon&&!on&&c.spk==='renn'&&c.rbT<=0)c.rbT=1;c.pon=on;c.rbT=Math.max(0,c.rbT-dt);   // barrier collapses over 1 s once the power ends
+ if(on){c.spOn=Math.max(0,c.spOn-dt);c.spc=100*c.spOn/dur(c);
+  if(c.spk==='jaecoo'){c.oa=(c.oa||0)+dt;if(c.oa>.06){c.oa=0;const h=c.L/2+10;OIL.push({x:c.x-Math.cos(c.a)*h,y:c.y-Math.sin(c.a)*h,r:32,t0:t,o:c});if(OIL.length>350)OIL.shift()}}
+  if(c.spk==='f150')for(const o of cars)if(o!==c&&!o.gone&&!immune(o)&&Math.hypot(o.x-c.x,o.y-c.y)<fieldR(c)){if(!(o.sl>0))pwHit(c,o);o.sl=.04}}
+ else if(CFG.PW&&!c.wrong&&c.vf>0&&c.spc<100)c.spc=Math.min(100,c.spc+.1/SPX*Math.hypot(c.vx,c.vy)*dt/10*(SPDUR/dur(c))*(CHG[c.name]||1)*(c.off?.5:1));   // off the road the gauge charges at half speed
+ c.god=0;   // Ferrari Overdrive is NOT invulnerable: it takes damage, can be knocked, flipped and crushed - it just never loses speed
+ c.sz+=((on&&c.spk==='amg'?2:1)-c.sz)*Math.min(1,dt*8);
+ c.oil=Math.max(0,c.oil-dt);c.sl=Math.max(0,c.sl-dt);c.noRst=Math.max(0,c.noRst-dt);
+}
+// AI (and autopilot) pick a moment: boosts on straights, contact powers when a car is in range
+const spF=c=>immune(c)?{g:c.g,top:1,acc:1,br:1}:fx(c),spG=c=>c.spOn>0?((c.spk==='audi'||c.spk==='jaecoo'||c.spk==='renn')?Math.sqrt(2.8/c.g)*.97:c.spk==='ferrari'?1.35:1):1;   // AI knows its power changes its physics: Nissan ignores conditions, perfect-grip cars can corner faster
+// AI power use (v6.0.1). Two styles:
+//  - DEFENSIVE (Ferrari, Audi, Nissan GT): their powers touch nobody, so they use them to boost and win (long straight, closing stretch) and to avoid being hit
+//    (a stronger car closing in, or a rival's contact power / oil / slow field about to land on them).
+//  - DISRUPTIVE (Myvi, Jaecoo, F-150, Renntransporter, AMG 6x6): fired when a rival is in reach of the effect; with nobody around to attack they use it as a speed boost.
+//  Every car fires in the closing stretch of the race as a pure boost. (c.spk: 'f150' = Jaecoo's slow field, 'jaecoo' = F-150's oil trail.)
+function aiPower(c,dt){
+ // an AI car that gets hit into reverse (Renntransporter knock, Myvi flip, any hit) switches its power off at once, so it cannot boost backwards. What is left in the gauge is kept.
+ if(c.spOn>0&&CFG.PW&&racing()&&!c.gone){
+  const hurt=t-c.hitT<3||t-(c.knT||-9)<3||t-c.leapT<3||c.spinRem>0||c.rag>0,rev=c.vf<-30||(c.wrong&&hurt);
+  if(rev){c.rvT=(c.rvT||0)+dt;if(c.rvT>.12){c.rvT=0;usePower(c)}}else c.rvT=0}
+ if(c.spc<100||c.spOn>0)c.fullT=0;
+ if(!CFG.PW||!racing()||c.spc<100||c.spOn>0||c.gone||c.inv>0)return;
+ c.pd=(c.pd||0)+dt;if(c.pd<.25)return;c.pd=0;
+ const sp=Math.hypot(c.vx,c.vy),k=c.spk;
+ if(c.wrong||c.vf<sp*.5||sp<100)return;
+ c.fullT=(c.fullT||0)+.25;   // a full gauge stops charging, so waiting wastes it
+ let st=0,run=true;for(let d=0;d<3000;d+=60){const v=SV[(c.idx+Math.round(d/SP))%N];if(run&&v>=420)st=d;else run=false}   // st = length of straight road ahead (px)
+ const rem=(CFG.LAPS*N-c.p)*SP,fin=rem<sp*dur(c)*.9+300&&rem>350,need=Math.min(1800,Math.max(600,sp*dur(c)*.5)),pc=pwr(c);   // closing stretch: the power will last until the line
+ let nAhead=0,nBehind=0,nClose=0,nOver=0,near=1e9,threat=false;
+ for(const o of cars){
+  if(o===c||o.gone||o.fin)continue;
+  const d=Math.hypot(o.x-c.x,o.y-c.y);near=Math.min(near,d);
+  if(o.spOn>0){   // a rival's power that could land on us
+   if((o.spk==='renn'||o.spk==='amg'||o.spk==='myvi')&&d<320)threat=true;
+   if(o.spk==='f150'&&d<260)threat=true;
+   if(o.spk==='jaecoo'&&o.p>c.p&&d<400)threat=true}
+  if(pwr(o)>pc*1.15&&d<190&&((c.vx-o.vx)*(c.x-o.x)+(c.vy-o.vy)*(c.y-o.y))<0)threat=true;   // a stronger car is closing in
+  if(immune(o))continue;   // cannot be disrupted
+  if(o.p>c.p&&d<380)nAhead++;if(o.p>c.p&&d<450)nOver++;if(o.p<c.p&&d<500)nBehind++;if(d<180)nClose++}   // nOver: a rival ahead that this power could help us get past
+ const alone=near>350,anyFin=cars.some(o=>o.fin),boost=fin||anyFin||st>=need||(c.fullT>3&&st>=400);   // once somebody has finished, everybody boosts to get home quickly, rivals or not
+ let go;
+ if(k==='ferrari'||k==='audi'||k==='nissan')go=threat||boost||nOver>0||(k==='nissan'&&(WEA>0||SURF>0)&&st>=800);   // defensive: boost to win, avoid being hit
+ else{
+  let atk=false;
+  if(k==='myvi')atk=nAhead>0;          // leapfrog: a rival ahead to drive through
+  else if(k==='f150')atk=nClose>0;     // Jaecoo slow field: a rival in its reach
+  else if(k==='jaecoo')atk=nBehind>0;  // F-150 oil trail: a rival following behind
+  else if(k==='renn')atk=nClose>0;     // barrier: a rival alongside
+  else if(k==='amg')atk=nAhead>0||nClose>0;   // crusher: a rival to run over
+  go=atk||nOver>0||fin||anyFin||(alone&&boost);         // nobody to attack: use it as a boost
+ }
+ if(go)usePower(c);
+}
+
+// ===== ROLLING START: every car glides in formation at the slowest car's top speed, no collisions =====
+function roll(c,dt){
+ c.rs+=V0*dt;let f=c.rs/SP;f=((f%N)+N)%N;const i=Math.floor(f),j=(i+1)%N,u=f-i;
+ c.a=ANG[i]+wrap(ANG[j]-ANG[i])*u;
+ c.x=T[i].x+(T[j].x-T[i].x)*u+(NX[i]+(NX[j]-NX[i])*u)*c.ln;c.y=T[i].y+(T[j].y-T[i].y)*u+(NY[i]+(NY[j]-NY[i])*u)*c.ln;
+ c.vx=V0*Math.cos(c.a);c.vy=V0*Math.sin(c.a);c.vf=V0;c.vl=0;c.w=0;c.track();
+}
+// estimated average lap speed of a car on THIS track, road and weather (harmonic = time-weighted; twisty tracks make acceleration count more). weakest = pole.
+function gridScore(c){const F=fx(Object.assign(Object.create(c),{vx:c.top0*.7,vy:0})),tp=c.top0*F.top,gg=Math.sqrt(F.g);let h=0,n=0,cn=0;for(let q=0;q<N;q+=10){const v=Math.min(tp,SV[q]*gg);h+=1/v;n++;if(v<tp*.92)cn++}return n/h*Math.pow(c.acc*F.acc,.12+.9*cn/n)}
+function gridOrder(){const sc=VEH.map(v=>gridScore(new Car(v,false)));return VEH.map((v,i)=>i).sort((a,b)=>sc[a]-sc[b])}   // VEH indices in starting-grid order (front first)
+function reset(){
+ cars=[];skids=[];parts=[];OIL.length=0;t=0;shake=0;endT=null;tauntReset();
+ let list;
+ if(CFG.SAME){const v=VEH[selC],pal=['#e03131','#f08c00','#20c997','#1971c2','#7048e8','#c2255c','#868e96','#94d82d','#f5c211'].filter(x=>x!==v.c);   // same cars only: all 8 racers drive the car you picked
+  list=[0,1,2,3,4,5,6,7].map(k=>new Car(v,k===4));pl=list[4];let q=0;
+  list.forEach(c=>{if(c!==pl){c.dn=v.n+' '+(q+1);c.color=pal[q%pal.length];q++}else c.dn=v.n})}   // rivals get numbered names and their own colors; you keep the car's real color
+ else{list=VEH.map((v,i)=>new Car(v,i===selC));pl=list[selC]}
+ // grid order = each car's estimated average lap speed on THIS track, road and weather (corners favour grip, long straights favour top speed, acceleration helps both); weakest starts in front
+ const sc=gridScore;
+ list.sort((a,b)=>sc(a)-sc(b));V0=Math.min(...list.map(c=>c.top0*fx(c).top));   // formation speed = weakest car's top speed
+ const go=[0];for(let i=1;i<list.length;i++)go.push(go[i-1]+(i%2?28:112));   // zig-zag: 1st is half a car (28 px) ahead of 2nd, then a 2-car gap (112 px), alternating
+ list.forEach((c,i)=>{c.rs=-(5*V0+go[i]);c.ln=(i%2?1:-1)*40;c.idx=((Math.round(c.rs/SP)%N)+N)%N;roll(c,0);cars.push(c)});
+}
+function startRace(){tauntStop();AP=false;initAudio();if(AC&&AC.state==='suspended')AC.resume();shown=false;reset();state='countdown';cd=5;goT=0;ov.className='hide'}
+const ranking=()=>[...cars].sort((a,b)=>(b.fin?1e9-b.finT:b.p)-(a.fin?1e9-a.finT:a.p));
+const cam=()=>pl.gone?(ranking().find(c=>!c.gone)||pl):pl;
+
+function update(dt){
+ if(state==='countdown'){cd-=dt;{const n=Math.ceil(cd);if(n!==cdN){cdN=n;if(n>0)beep(n<=3?660:440,.1)}}if(cd<=0){beep(1320,.45);state='race';goT=1;t=0;cars.forEach(c=>c.lapT=0)}}else t+=dt;
+ if(goT>0)goT-=dt;
+ const live=state==='race'||state==='finished';
+ if(live){const rk=ranking(),lead=rk[0];   // slow-car boost (v6.3), benchmarked on 1st place (still used after 1st has finished); one tier = 4000 px behind it
+  rk.forEach((c,i)=>{const D=Math.max(0,(lead.p-c.p)*SP);let b=0;
+   if(i>0){b=.16+.12*Math.min(Math.max(D,1),4000)/4000;   // every rank below 1st: 16% from the first pixel, rising to 28% at 4000 px
+    if(i>=2&&D>4000)b+=.28*.28*Math.min(i-1,(D-4000)/4000)}   // a rank must be lost (3rd or lower) AND 4000 px passed: each further 4000 px adds a reduced 28% x 28% step, one extra step per rank below 2nd
+   c.bp=b*100;c.boost=1+b*(400/KM)/c.top0;c.aboost=1+b/2})}   // bp = the rule's percentage; the speed it adds is that % of 400 km/h, the same for every car (boost is that amount as a multiplier of this car's own top speed)   // acceleration gets half of the boost
+ for(const c of cars){
+  if(c.gone)continue;
+  if(!live){roll(c,dt);continue}
+  if(c!==pl||AP){c.gl=Math.max(0,c.gl-.12*dt);c.tl=Math.max(0,c.tl-.4*dt)}
+  if(c===pl&&!AP){if(keys.KeyE&&!pl.eHeld){pl.eHeld=true;usePower(pl)}else if(!keys.KeyE)pl.eHeld=false}else aiPower(c,dt);
+  if(c===pl&&!AP){pl.th=(keys.KeyS||keys.ArrowDown)?0:1;pl.br=(keys.KeyS||keys.ArrowDown)?1:0;{const s=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);pl.hold=(s&&s===pl.hd)?pl.hold+dt:0;pl.hd=s;pl.st=s;if(s){if(pl.tl<pl.tmax)pl.tl=Math.min(pl.tmax,pl.tl+dt/1.5*pl.tmax);else if(pl.gl<.35)pl.gl=Math.min(.35,pl.gl+dt/2*.35)}else{pl.gl=Math.max(0,pl.gl-.12*dt);pl.tl=Math.max(0,pl.tl-.4*dt)}}pl.hb=keys.Space?1:0}else if(c===pl)aiPro(c);else aiDrive(c);   // held turn: speed bleeds off first (up to tmax = 20% x 1.35 / grip: AMG 6x6 20%, Ferrari ~28%; reached in 1.5 s), then grip drops (up to -35% over 2 s); grip regains slowly (12%/s) once released
+  c.step(dt);c.track();c.wall();c.inv=Math.max(0,c.inv-dt);if(!c.off&&t-c.hitT>3&&c.hp<100)c.hp=Math.min(100,c.hp+.1*Math.hypot(c.vx,c.vy)*dt/10);
+  specialTick(c,dt);
+  c.offT=c.off?c.offT+dt:0;c.revT=(c.wrong||c.vf<-30)?c.revT+dt:0;   // auto-reset after 5 s off the road or 5 s facing/driving the wrong way
+  c.still=Math.hypot(c.vx,c.vy)<20?c.still+dt:0;if(((c!==pl||AP)&&(c.still>5||(c.offT>5&&!(!c.wrong&&c.vf>=.4*c.top0))||c.revT>5))||c.dist>HW[c.idx]+CFG.WALL+25)c.respawn();   // the player is never auto-reset while driving (only the beyond-the-wall failsafe remains)
+ }
+ tauntTick(dt);
+ while(OIL.length&&t-OIL[0].t0>2)OIL.shift();   // each patch shrinks away completely 2 s after it is laid: the trail disappears oldest first
+ if(live)for(const c of cars){if(c.gone||c.inv>0||c.god>0||immune(c))continue;for(const q of OIL){if(q.o!==c&&oilR(q)>2&&Math.hypot(c.x-q.x,c.y-q.y)<oilR(q)+c.W/2){if(c.oil<1){c.w=cl(c.w+(Math.random()-.5)*7);pwHit(q.o,c)}c.oil=2;break}}}   // oil: grip 0 and a skid; grip returns 2 s after leaving it
+ if(live){const fz=cars.filter(fzOn).map(c=>{const m=Math.hypot(c.vx,c.vy)||1;return[c,m,[c.vx/m,c.vy/m]]});
+  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)collide(cars[i],cars[j]);
+  for(const[c,m,d]of fz)keepSp(c,(c.br||c.hb)?m:fzTop(c),d)}
+ for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt}parts=parts.filter(q=>q.l>0);
+ shake*=Math.exp(-6*dt);
+ if(state==='race'&&pl.fin){state='finished';AP=false}   // finishing switches autopilot off
+ // 45 s window opens when the first car finishes; whoever is still running when it closes is DNF
+ if(live&&!shown){if(endT===null&&cars.some(c=>c.fin))endT=45;if(endT!==null)endT-=dt;if(cars.every(c=>c.fin)||(endT!==null&&endT<=0))endRace()}
+}
+
+// ===== RENDER =====
+function drawCar(c){
+ const L=c.L,W=c.W,h=L/2,w=W/2,k=c.t,bx=(x,y,a,b,r,f)=>{rr(x,y,a,b,r);ctx.fillStyle=f;ctx.fill()},big=k==='monster',ww=big?L*.26:L*.2,wh=big?W*.34:W*.17;
+ for(const x of k==='semi'?[-h*.8,-h*.5,h*.55]:[-h*.6,h*.5]){bx(x-ww/2,-w-wh*.3,ww,wh,2,'#111');bx(x-ww/2,w-wh*.7,ww,wh,2,'#111')}
+ if(k==='semi'){bx(-h,-w+1,L*.66,W-2,2,'#d9dee2');bx(h-L*.3,-w,L*.3,W,4,c.color);bx(h-L*.15,-w*.7,L*.1,W*.7,2,'#1c2733');return}
+ if(k==='pickup'){bx(-h,-w+1,L*.4,W-2,2,'#2b2f36');bx(-h+L*.44,-w,L*.56,W,5,c.color);bx(h-L*.36,-w*.72,L*.15,W*.72,2,'#1c2733');return}
+ const bw=big?W*.72:W;bx(-h,-bw/2,L,bw,big?4:7,c.color);
+ if(k==='muscle')bx(-h*.6,-2.5,L*.9,5,0,'rgba(255,255,255,.6)');
+ if(k==='rally'){bx(-h-3,-w*.85,5,W*.85,1,'#222');bx(-h*.4,-1.5,L*.7,3,0,'rgba(255,255,255,.55)')}
+ if(k==='suv'){bx(-h*.4,-bw*.36,L*.62,2,0,'rgba(0,0,0,.35)');bx(-h*.4,bw*.36-2,L*.62,2,0,'rgba(0,0,0,.35)')}
+ if(big)bx(-h*.3,-bw*.34,L*.6,bw*.68,2,'rgba(0,0,0,.3)');
+ const g={sedan:[-.08,.34],muscle:[-.2,.28],hatch:[-.3,.5],rally:[-.1,.34],suv:[-.28,.52],monster:[-.1,.3]}[k];
+ bx(L*g[0],-bw*.4,L*g[1],bw*.8,3,'#1c2733');
+ bx(h-3,-bw*.42,3,4,1,'#ffe066');bx(h-3,bw*.42-4,3,4,1,'#ffe066');
+}
+function drawDeco(o,E,k){const x=o.x,y=o.y,r=o.r;if(k==='none')return;
+ if(k==='block'){ctx.fillStyle=E.t1;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.fillStyle=E.t2;ctx.fillRect(x-r*.6,y-r*.6,r*1.2,r*1.2);return}
+ if(k==='palm'){ctx.strokeStyle=E.t2;ctx.lineWidth=r*.28;ctx.beginPath();for(let a=0;a<6;a++){ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a*1.047)*r*1.3,y+Math.sin(a*1.047)*r*1.3)}ctx.stroke();ctx.fillStyle=E.t1;ctx.beginPath();ctx.arc(x,y,r*.3,0,6.3);ctx.fill();return}
+ ctx.fillStyle=E.t1;ctx.beginPath();ctx.arc(x,y,r,0,6.3);ctx.fill();ctx.fillStyle=E.t2;ctx.beginPath();ctx.arc(x-2,y-2,r*(k==='pine'?.4:.65),0,6.3);ctx.fill()}
+function weather(){if(WEA===0)return;if(!drops.length)for(let i=0;i<170;i++)drops.push({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()});
+ const rain=WEA===1;if(rain){ctx.fillStyle='rgba(0,20,50,.16)';ctx.fillRect(0,0,W,H)}
+ ctx.strokeStyle='rgba(185,210,255,.55)';ctx.fillStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.2;
+ for(const d of drops){if(rain){ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-4,d.y+16);ctx.stroke();d.y+=18*d.s;d.x-=4*d.s}else{ctx.beginPath();ctx.arc(d.x,d.y,1.5+d.s,0,6.3);ctx.fill();d.y+=2*d.s;d.x+=Math.sin(d.y/30+d.s)*.6}
+  if(d.y>H){d.y=-10;d.x=Math.random()*W}if(d.x<0)d.x=W}}
+let drops=[];
+// ===== CINEMATIC LIGHTING: set by the race condition (weather, road surface) plus a per-track sun angle =====
+// sunny: low warm sun, hard long shadows, lens glow from the sun's side | rain: dark overcast, short soft shadows, headlights on | snow: cold bright bloom, soft blue shadows, lamps dimly on
+// dirt adds a dusty golden haze. shadows are fixed in the world, so they swing round the screen as the camera turns.
+const SUNAZ=[.65,-.5,1.15,2.45,-2.1],SUNLEN=[1,1.1,.9,1.3,1.2];
+let LGT=null,lgK='';
+function light(){
+ const k=WEA+','+SURF+','+selT;
+ if(k!==lgK){lgK=k;
+  const B=[{sh:'8,18,24',a:.38,len:1,soft:0,tint:'255,172,96',ta:.09,vigC:'24,10,0',vig:.30,glow:.30,glowC:'255,212,145',lamps:0},
+           {sh:'6,12,22',a:.16,len:.28,soft:1,tint:'18,34,62',ta:.16,vigC:'0,6,20',vig:.48,glow:0,glowC:'0,0,0',lamps:1},
+           {sh:'28,52,96',a:.20,len:.42,soft:1,tint:'196,222,255',ta:.10,vigC:'20,44,90',vig:.26,glow:.22,glowC:'225,238,255',lamps:.6}][WEA];
+  LGT=Object.assign({},B);LGT.az=SUNAZ[selT];LGT.len*=SUNLEN[selT];
+  if(SURF===1){LGT.tint2='200,150,84';LGT.ta2=.08}}
+ return LGT}
+const CH={sedan:12,muscle:12,hatch:13,rally:14,suv:19,pickup:19,semi:30,monster:26},DH={round:3.2,pine:4.5,palm:4,block:7};
+function shadows(pl,vr,deco,L){
+ const dx=Math.cos(L.az),dy=Math.sin(L.az),col=a=>'rgba('+L.sh+','+a+')',layers=L.soft?[[9,.5],[0,.5]]:[[0,1]],near=o=>{const x=o.x-pl.x,y=o.y-pl.y;return x*x+y*y<=vr*vr};
+ ctx.lineCap='round';
+ if(deco!=='none')for(const [ex,sh] of layers){ctx.fillStyle=ctx.strokeStyle=col(L.a*sh);
+  for(const tr of TREES){if(!near(tr))continue;const r=tr.r,len=r*DH[deco]*L.len,vx=dx*len,vy=dy*len;
+   if(deco==='block'){ctx.beginPath();const q=[[tr.x-r,tr.y-r],[tr.x+r,tr.y-r],[tr.x+r,tr.y+r],[tr.x-r,tr.y+r]];
+    for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(b[0]+vx,b[1]+vy);ctx.lineTo(a[0]+vx,a[1]+vy);ctx.closePath()}
+    ctx.fill()}
+   else if(deco==='palm'){ctx.lineWidth=r*.35+ex*.4;ctx.beginPath();ctx.moveTo(tr.x,tr.y);ctx.lineTo(tr.x+vx,tr.y+vy);ctx.stroke();ctx.beginPath();ctx.arc(tr.x+vx,tr.y+vy,r*1.1+ex*.3,0,6.3);ctx.fill()}
+   else{ctx.lineWidth=r*1.5+ex;ctx.beginPath();ctx.moveTo(tr.x,tr.y);ctx.lineTo(tr.x+vx,tr.y+vy);ctx.stroke()}}}
+ // crowd
+ for(const [ex,sh] of layers){ctx.fillStyle=col(L.a*sh*.8);ctx.beginPath();const o=7*L.len;
+  for(const q of SPEC){if(!near(q))continue;ctx.moveTo(q.x+dx*o+5+ex*.2,q.y+dy*o);ctx.arc(q.x+dx*o,q.y+dy*o,5+ex*.2,0,6.3)}ctx.fill()}
+ // cars: the body swept along the shadow direction (one union path = even darkness) + a tight contact shadow
+ for(const [ex,sh] of layers){
+  for(const c of cars){if(c.gone)continue;const o=(CH[c.t]||14)*L.len*1.35,g=c.inv>0?.5:1;
+   ctx.fillStyle=col(L.a*sh*g);ctx.beginPath();
+   for(const k of[0,.25,.5,.75,1]){ctx.save();ctx.translate(c.x+dx*o*k,c.y+dy*o*k);ctx.rotate(c.a);ctx.roundRect(-c.L/2-ex*.3,-c.W/2-ex*.3,c.L+ex*.6,c.W+ex*.6,7);ctx.restore()}
+   ctx.fill()}}
+ for(const c of cars){if(c.gone)continue;ctx.fillStyle=col(.34*(c.inv>0?.5:1));ctx.save();ctx.translate(c.x+dx*2,c.y+dy*2);ctx.rotate(c.a);rr(-c.L/2-1,-c.W/2-1,c.L+2,c.W+2,8);ctx.fill();ctx.restore()}}
+function lamps(L){
+ if(!L.lamps)return;ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const c of cars){if(c.gone)continue;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);const h=c.L/2,w=c.W/2,g=ctx.createLinearGradient(h,0,h+230,0);
+  g.addColorStop(0,'rgba(255,236,190,'+(.34*L.lamps)+')');g.addColorStop(1,'rgba(255,236,190,0)');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(h-4,-w*.7);ctx.lineTo(h+230,-w*2.6);ctx.lineTo(h+230,w*2.6);ctx.lineTo(h-4,w*.7);ctx.closePath();ctx.fill();
+  if(c.br||c.brk){const b=ctx.createRadialGradient(-h,0,0,-h,0,46);b.addColorStop(0,'rgba(255,50,30,.55)');b.addColorStop(1,'rgba(255,50,30,0)');ctx.fillStyle=b;ctx.fillRect(-h-46,-46,92,92)}   // brake glow
+  ctx.restore()}
+ ctx.restore()}
+function grade(pl,L){
+ const sp=Math.min(1,Math.hypot(pl.vx,pl.vy)/950);
+ ctx.fillStyle='rgba('+L.tint+','+L.ta+')';ctx.fillRect(0,0,W,H);
+ if(L.tint2){ctx.fillStyle='rgba('+L.tint2+','+L.ta2+')';ctx.fillRect(0,0,W,H)}
+ if(L.glow){const an=CFG.ROTATE?-pl.a-Math.PI/2:0,ux=-Math.cos(L.az),uy=-Math.sin(L.az),sx=ux*Math.cos(an)-uy*Math.sin(an),sy=ux*Math.sin(an)+uy*Math.cos(an),R=Math.hypot(W,H),gx=W/2+sx*R*.5,gy=H/2+sy*R*.5,g=ctx.createRadialGradient(gx,gy,0,gx,gy,R*.7);
+  g.addColorStop(0,'rgba('+L.glowC+','+L.glow+')');g.addColorStop(1,'rgba('+L.glowC+',0)');ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}   // lens glow from the sun's side of the screen
+ const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.28,W/2,H/2,Math.hypot(W,H)*.6);v.addColorStop(0,'rgba('+L.vigC+',0)');v.addColorStop(1,'rgba('+L.vigC+','+Math.min(.9,L.vig+.14*sp)+')');ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}   // vignette tightens with speed
+function render(){
+ const pl=cam(),TRK=TR[selT],E=WEA===2?ENV[2]:TRK.env,LG=light();
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=E.g2;ctx.fillRect(0,0,W,H);
+ const sp=Math.hypot(pl.vx,pl.vy),z=.9*(1-.22*Math.min(1,sp/950))*Math.min(1,Math.max(.55,Math.min(W,H)/800)),vr=Math.hypot(W,H)/2/z+80;
+ ctx.save();ctx.translate(W/2+(Math.random()-.5)*shake,H/2+(Math.random()-.5)*shake);ctx.scale(z,z);
+ if(CFG.ROTATE)ctx.rotate(-pl.a-Math.PI/2);ctx.translate(-pl.x,-pl.y);
+ ctx.fillStyle='#cfd3d6';ctx.fill(PW);ctx.fillStyle=E.g1;ctx.fill(PG);ctx.fillStyle=ROADC[SURF];ctx.fill(PR);
+ ctx.setLineDash([40,40]);ctx.lineWidth=14;ctx.strokeStyle='#d62828';ctx.stroke(KL);ctx.stroke(KR);
+ ctx.lineDashOffset=40;ctx.strokeStyle='#fff';ctx.stroke(KL);ctx.stroke(KR);ctx.lineDashOffset=0;ctx.setLineDash([]);
+ ctx.save();ctx.translate(T[0].x,T[0].y);ctx.rotate(ANG[0]);const n=Math.ceil(HW[0]/10);
+ for(let c=-n;c<n;c++)for(let r=0;r<2;r++){ctx.fillStyle=(c+r)%2?'#111':'#fff';ctx.fillRect(r*10-10,c*10,10,10)}ctx.restore();
+ ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=4;ctx.beginPath();for(const s of skids){ctx.moveTo(s[0],s[1]);ctx.lineTo(s[2],s[3])}ctx.stroke();
+ if(OIL.length){ctx.fillStyle='rgba(8,8,14,.62)';ctx.beginPath();for(const q of OIL){const r=oilR(q);if(r>1){ctx.moveTo(q.x+r,q.y);ctx.arc(q.x,q.y,r,0,6.3)}}ctx.fill()}
+ shadows(pl,vr,TRK.env.deco,LG);lamps(LG);
+ for(const tr of TREES){const dx=tr.x-pl.x,dy=tr.y-pl.y;if(dx*dx+dy*dy>vr*vr)continue;
+  drawDeco(tr,E,TRK.env.deco)}
+ const ch=(E.h+180)%360;   // crowd: monochrome hue complementary to the environment
+ for(const s of SPEC){const dx=s.x-pl.x,dy=s.y-pl.y;if(dx*dx+dy*dy>vr*vr)continue;ctx.fillStyle='hsl('+ch+',62%,'+s.l+'%)';ctx.beginPath();ctx.arc(s.x,s.y,4+Math.sin(performance.now()/160+s.p),0,6.3);ctx.fill()}
+ for(const c of [...cars].sort((a,b)=>((t-b.crT<2)-(t-a.crT<2)))){if(c.gone)continue;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.scale(c.sz,c.sz);if(c.inv>0)ctx.globalAlpha=.45+.3*Math.sin(performance.now()/60);if(c.spOn>0){ctx.shadowColor=SPC[c.spk];ctx.shadowBlur=26}drawCar(c);
+  if(c===pl){ctx.strokeStyle='#fff';ctx.lineWidth=2;rr(-c.L/2-1,-c.W/2-1,c.L+2,c.W+2,7);ctx.stroke()}ctx.restore()}
+ for(let i=BLASTS.length-1;i>=0;i--){const b=BLASTS[i],a=(t-b.t0)/.4;if(a>=1){BLASTS.splice(i,1);continue}ctx.fillStyle='rgba('+b.col+','+(.25*(1-a))+')';ctx.strokeStyle='rgba('+b.col+','+(.9*(1-a))+')';ctx.lineWidth=7*(1-a)+1;ctx.beginPath();ctx.arc(b.x,b.y,b.r*Math.sqrt(a),0,6.3);ctx.fill();ctx.stroke()}
+ for(const c of cars){if(c.gone||!(c.spOn>0||rennOn(c)))continue;if(c.spk==='renn'&&rennOn(c)){ctx.fillStyle='rgba(255,255,255,.16)';ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,rennR(c),0,6.3);ctx.fill();ctx.stroke()}if(c.spk==='f150'){ctx.fillStyle='rgba(255,146,43,.07)';ctx.strokeStyle='rgba(255,146,43,.6)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,fieldR(c),0,6.3);ctx.fill();ctx.stroke()}}
+ for(const c of cars){if(c.gone)continue;ctx.save();ctx.translate(c.x,c.y);if(CFG.ROTATE)ctx.rotate(pl.a+Math.PI/2);
+  const yy=-c.L*c.sz/2;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-20,yy-18,40,6);ctx.fillStyle='hsl('+(c.hp*1.2)+',80%,50%)';ctx.fillRect(-19,yy-17,38*c.hp/100,4);
+  if(CFG.PW){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-20,yy-11,40,5);ctx.fillStyle=c.spOn>0?'#ffe066':'#ff8a00';ctx.fillRect(-19,yy-10,38*c.spc/100,3)}ctx.restore()}   // green = HP, orange (below) = special power
+ ctx.fillStyle='#ffb347';for(const q of parts)ctx.fillRect(q.x,q.y,5,5);
+ ctx.restore();grade(pl,LG);hud();
+}
+function panel(x,y,w,h){rr(x,y,w,h,12);ctx.fillStyle='rgba(12,16,20,.72)';ctx.fill()}
+function hud(){
+ weather();audioUpdate();
+ const HS=TOUCH?.64:1,W0=W,H0=H,lift=TOUCH?(W0<=420?150:174)/HS:0;if(HS!==1){ctx.save();ctx.scale(HS,HS);W=W0/HS;H=H0/HS}   // mobile: HUD windows 36% smaller (0.8 x 0.8); lift = room for the touch buttons
+ const pad=14,rk=ranking(),pos=rk.indexOf(pl)+1,L=CFG.LAPS,lapN=Math.min(L,Math.max(0,pl.lap)+1),rem=L-lapN;
+ const cc=cam(),pct=Math.max(0,Math.min(100,cc.p/(L*N)*100)),kmh=Math.round(Math.hypot(cc.vx,cc.vy)*KM);
+ ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.fillStyle='#fff';
+ {const s=TR[selT].n+' \u00b7 '+['Asphalt','Dirt','Brick'][SURF]+' \u00b7 '+['Sunny','Rain','Snow'][WEA]+(CFG.SAME?' \u00b7 Same cars':'');ctx.strokeText(s,W/2,28);ctx.fillText(s,W/2,28)}
+ if(AP&&!pl.gone){const s='AUTOPILOT \u00b7 press P to take over';ctx.fillStyle='#ffd43b';ctx.strokeText(s,W/2,46);ctx.fillText(s,W/2,46);ctx.fillStyle='#fff'}
+ // live ranking board (left) - stays until everyone has finished
+ const rh=22,bh=rk.length*rh+30,by=pad+86;const showRk=!TOUCH||by+bh+10<H-pad-144-lift;sfxTop=(showRk?by+bh:pad+78)*HS+8;sfxLeft=pad*HS;ctx.textAlign='left';   // sfx button sticks 8 px under the ranking window; ranking hides on screens too short for it
+ if(showRk){panel(pad,by,200,bh);ctx.font='bold 12px system-ui';ctx.fillStyle='#ffd8a8';ctx.fillText('RANKING',pad+12,by+19)}
+ if(showRk)rk.forEach((c,i)=>{const y=by+30+i*rh;if(c===pl){rr(pad+4,y-3,192,rh,6);ctx.fillStyle='rgba(255,169,77,.25)';ctx.fill()}
+  ctx.font='12px system-ui';ctx.fillStyle='#fff';ctx.fillText(i+1,pad+12,y+13);ctx.fillStyle=c.color;ctx.fillRect(pad+30,y+3,10,10);
+  ctx.fillStyle=c===pl?'#ffa94d':'#fff';ctx.fillText(c.dn||c.name,pad+46,y+13,104);ctx.textAlign='right';ctx.fillStyle='#cdd3d8';
+  ctx.fillText(c.fin?fmt(c.finT):'L'+Math.min(L,Math.max(0,c.lap)+1),pad+190,y+13);ctx.textAlign='left'});
+ const y0=pad;panel(pad,y0,200,78);
+ ctx.fillStyle='#ffa94d';ctx.font='bold 24px system-ui';ctx.fillText(ord(pos)+' / '+cars.length,pad+12,y0+28);
+ ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.fillText('Lap '+lapN+' / '+L+' \u00b7 '+(rem>0?rem+' remaining':'Final lap!'),pad+12,y0+48);
+ ctx.fillStyle='#cdd3d8';ctx.font='12px system-ui';ctx.fillText('Lap '+fmt(Math.max(0,t-pl.lapT))+'   Best '+fmt(pl.best),pad+12,y0+66);
+ // speedometer
+ const gx=pad,gy=H-pad-144-lift;panel(gx,gy,180,144);
+ const cx=gx+90,cy=gy+62,f=Math.min(1,kmh/340),a0=.75*Math.PI,a1=2.25*Math.PI;
+ ctx.lineWidth=9;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(cx,cy,44,a0,a1);ctx.stroke();
+ const bs=cc.boost||1,fb=f/bs;ctx.strokeStyle=f>.85?'#ff6b6b':'#ffa94d';ctx.beginPath();ctx.arc(cx,cy,44,a0,a0+(a1-a0)*fb);ctx.stroke();
+ if(bs>1.0005){ctx.strokeStyle='#4dabf7';ctx.beginPath();ctx.arc(cx,cy,44,a0+(a1-a0)*fb,a0+(a1-a0)*f);ctx.stroke()}   // blue = speed that comes from the slow-car boost
+ if(CFG.PW){const sp=pl.spc/100,on=pl.spOn>0,rd=sp>=1&&!on;   // special power: outer ring around the speedometer (charges up, drains while active)
+  ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.arc(cx,cy,55,a0,a1);ctx.stroke();
+  if(sp>0){ctx.strokeStyle=on?'#ffe066':rd?'#f3a6ff':'#b197fc';ctx.beginPath();ctx.arc(cx,cy,55,a0,a0+(a1-a0)*sp);ctx.stroke()}
+  ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle=on?'#ffe066':rd?'#f3a6ff':'#b197fc';ctx.fillText('\u26a1 '+(on?'ACTIVE':rd?'READY':Math.floor(sp*100)+'%'),cx,cy+43)}
+ ctx.lineCap='butt';
+ ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 30px system-ui';ctx.fillText(kmh,cx,cy+8);
+ ctx.font='12px system-ui';ctx.fillStyle='#cdd3d8';ctx.fillText('km/h',cx,cy+26);
+ {const bp=cc.bp||0;rr(gx+14,gy+106,152,8,4);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fill();if(bp>.05){rr(gx+14,gy+106,Math.max(8,152*Math.min(1,bp/40)),8,4);ctx.fillStyle='#4dabf7';ctx.fill()}
+  ctx.font='11px system-ui';ctx.fillStyle='#8ccbff';ctx.textAlign='center';ctx.fillText('slow car boost +'+Math.round(bp*4)+' km/h ('+Math.round(bp)+'%)',gx+90,gy+134)}   // blue boost bar + label under the speedometer
+ if(cc.tl>.001||cc.gl>.001){ctx.font='11px system-ui';ctx.fillStyle='#ffa94d';ctx.textAlign='center';ctx.fillText('Turn load: speed -'+Math.round(cc.tl*100)+'%  grip -'+Math.round(cc.gl*100)+'%',gx+90,gy-6)}
+ // race progress
+ const pw=Math.min(220,W-220-3*pad),px=W-pad-pw,py=H-pad-64-lift;
+ if(pw>120){panel(px,py,pw,64);ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText('Race completed',px+12,py+24);
+  ctx.textAlign='right';ctx.fillStyle='#ffa94d';ctx.font='bold 20px system-ui';ctx.fillText(Math.floor(pct)+'%',px+pw-12,py+26);
+  rr(px+12,py+38,pw-24,10,5);ctx.fillStyle='rgba(255,255,255,.2)';ctx.fill();
+  if(pct>0){rr(px+12,py+38,Math.max(10,(pw-24)*pct/100),10,5);ctx.fillStyle='#ffa94d';ctx.fill()}}
+ // minimap with start marker
+ const ms=W<640?110:150,mx=W-pad-ms,my=pad,sc=(ms-20)/Math.max(MN[2]-MN[0],MN[3]-MN[1]);
+ panel(mx,my,ms,ms);mtLeft=((pad+200)*HS+mx*HS)/2;const ox=mx+10+((ms-20)-(MN[2]-MN[0])*sc)/2,oy=my+10+((ms-20)-(MN[3]-MN[1])*sc)/2;
+ ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;ctx.beginPath();for(let q=0;q<N;q+=15){const X=ox+(T[q].x-MN[0])*sc,Y=oy+(T[q].y-MN[1])*sc;q?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.closePath();ctx.stroke();
+ {const sx=ox+(T[0].x-MN[0])*sc,sy=oy+(T[0].y-MN[1])*sc;ctx.strokeStyle='#ff3b30';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(sx-NX[0]*9,sy-NY[0]*9);ctx.lineTo(sx+NX[0]*9,sy+NY[0]*9);ctx.stroke();ctx.fillStyle='#ffd43b';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('START',sx+NX[0]*21,sy+NY[0]*21+3)}
+ for(const c of cars){if(c.gone)continue;ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(ox+(c.x-MN[0])*sc,oy+(c.y-MN[1])*sc,c===pl?5:3.5,0,6.3);ctx.fill();if(c===pl){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}}
+ if(CFG.TAUNT&&TN.cur&&pw>120)drawTaunt(px,py,pw,pad+ms+8);
+ ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=6;ctx.font='bold 110px system-ui';
+ let msg='';if(state==='countdown')msg=String(Math.ceil(cd));else if(goT>0)msg='GO!';
+ if(msg){ctx.strokeText(msg,W/2,H*.3);ctx.fillText(msg,W/2,H*.3)}
+ if(endT!==null&&state!=='ended'){const s='RACE ENDS IN '+Math.max(0,Math.ceil(endT))+'s · unfinished = DNF',y=AP?64:46;ctx.font='bold 13px system-ui';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.fillStyle=endT<10&&((performance.now()/300)|0)%2?'#ff6b6b':'#ffd43b';ctx.strokeText(s,W/2,y);ctx.fillText(s,W/2,y)}
+ if((pl.wrong||pl.vf<-30)&&(state==='race'||state==='finished')&&!pl.gone&&((performance.now()/280)|0)%2){ctx.textAlign='center';ctx.font='bold 40px system-ui';ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.fillStyle='#ff3b30';ctx.strokeText('REVERSE',W/2,H*.62);ctx.fillText('REVERSE',W/2,H*.62)}
+ if(HS!==1){ctx.restore();W=W0;H=H0}
+}
+
+// ===== TAUNTS (v6): rivals talk back. One small 16:9 screen above "Race completed", one taunt at a time, subtitles + browser voice-over =====
+// line order: 1 sneer, 2 after overtaking you, 3 battling you, 4 their power hit you, 5 your power hit them (disdain), 6 about to overtake you
+const LINES={   // each situation has 3 lines; for situation 5 the first line is about being hit, the other two also work when the player simply passes the rival
+ "Ferrari":[
+  ["Ahahaha! Is that your best, amico? Adorable.","Ha ha ha! Darling, even my mirrors are laughing at you.","Mamma mia, what a performance. Please, keep trying. I enjoy it."],
+  ["Ciao! Enjoy the view of my tail lights.","Arrivederci, amico. Do send me a postcard.","Bellissimo! Another one left behind in my dust."],
+  ["Stay close, little one. I'll show you how art is made.","Ah, you want to dance? Then dance beautifully, amico.","Careful now. Scratch my paint and you pay in gold."],
+  ["Ooh, that looked painful. Beautiful cars never crash, darling.","Oh dear. So clumsy, amico. I would help, but I am busy winning.","Madonna, that was ugly. Watch me drive without breaking anything."],
+  ["A cheap trick. Not a scratch on my paint.","Enjoy the lead, amico. It suits you for about ten seconds.","Well. How rude of you. Beautiful things always come back."],
+  ["I'm right behind you, amico. Wave goodbye!","Smile for the mirror, darling. I am about to say ciao.","Can you feel the heat on your bumper? That is destiny, amico."]],
+ "Audi":[
+  ["Ha. Ha. Ha. Statistically, you are already beaten.","Ha ha. A fascinating level of incompetence. I will take notes.","Your lap time is a joke. Ha. I computed it twice."],
+  ["Overtake complete. As calculated.","You are now in my mirrors. That is the correct order.","Position gained. Your odds just dropped again."],
+  ["Your line is inefficient. Allow me to correct it.","Parallel travel detected. Please yield. It is optimal.","Close. Not close enough. I measured the gap."],
+  ["Impact detected. Your mistake, my gain.","Error on your side. Efficiency on mine. Thank you.","Your car has sustained damage. Mine remains perfect. Fascinating."],
+  ["Interference noted. It changes nothing.","Noted. Variables adjusted. I will recover the position.","A temporary deviation. The data still favours me."],
+  ["Gap closing. Ten metres. Five. Goodbye.","Distance to target: shrinking. Probability of overtake: rising.","Mirror contact established. Prepare to be replaced."]],
+ "Myvi":[
+  ["Hehehe! Wei, you so slow lah! My grandma drives faster!","Wah, so slow ah! Are you driving or taking a walk lah?","Heh heh heh! Aiyo, your car is crying already, you know!"],
+  ["Bye-bye! Don't cry ah, try again next time!","Wah, I passed you! Tell your friends I am the fastest lah!","Yay! Small car, big heart! See you at the finish, okay?"],
+  ["Aiyo, so close! Come, come, catch me if you can!","Hey hey, side by side lah! Don't bump me, I am so cute!","Wah, you want to fight? Come come, I am not scared!"],
+  ["Ouch! That looked painful lah. Sorry, not sorry!","Aiyo, you okay or not? Hehe, I think not lah!","Wah, steady lah! Next time please drive properly, okay?"],
+  ["Eh, cheat one! No fair, wei! I'm just a small car!","Eh, you got past! Okay okay, I will catch you later lah!","Not bad, not bad. But I am not giving up, wei!"],
+  ["Peek-a-boo, I'm right behind you! Move over lah!","Wei wei, I am behind you already! Give way lah!","Surprise! The little car is coming! Don't look back ah!"]],
+ "Nissan GT":[
+  ["Heh. You're not even drifting yet.","Heh. Slow and stiff. Try to relax, my friend.","Heh heh. That wasn't a corner. That was an apology."],
+  ["See you at the next corner. If you can keep up.","Smooth pass. Nothing personal, friend.","Gone. Like smoke off a hot tyre."],
+  ["Good line. Not good enough.","Nice. Now feel the car. Don't fight it.","Side by side. This is where it gets fun."],
+  ["That's what happens when you lose focus.","Lost the line, huh? Happens to the best of us. Not me.","Breathe, friend. Hands light on the wheel."],
+  ["Heh. Annoying. I'll remember that.","Alright. You got me this time. Enjoy it.","Heh. Fair enough. The next corner is mine."],
+  ["I'm on your door. Let me through, or don't.","I can see your tail lights shake. Let go of the brake.","Right behind you, friend. Choose your line wisely."]],
+ "Jaecoo":[
+  ["Hahaha. How embarrassing for you, darling.","Ha ha. Oh, sweetie. Is that truly all you have?","Darling, even my shadow is faster than you."],
+  ["Do keep up, sweetie. The view from the front is divine.","Ta ta, darling. Try not to cry on the straight.","Lovely. So easy. Do try harder next time, dear."],
+  ["Stay in your lane, dear. Mine is the fast one.","Closer, darling? Careful. I bite.","Such effort. How adorable. Do not scratch my paint."],
+  ["Oh dear. Did something go wrong? How tragic.","Poor thing. That must have hurt. It almost makes me sorry.","Careful, darling. Accidents are so unbecoming."],
+  ["Tacky. Truly beneath you. And beneath me.","Well, well. Enjoy the moment, darling. It will not last.","How inelegant. I will be back in front soon enough."],
+  ["Pardon me, darling. I'll be taking that position now.","I am right behind you, sweetie. Do move aside. Gracefully.","Behind you, darling. Shall I wave or shall I pass?"]],
+ "F-150":[
+  ["Yeehaw! Hahaha! Y'all drive like a three-legged mule!","Well, I'll be! Ha ha! My granny runs faster than that!","Ha ha ha! You drive like a cow on ice, partner!"],
+  ["Eat my dust, partner! Yeehaw!","Wave bye-bye, partner! This truck is moving on!","Yeehaw! Another one down, and I ain't even sweating!"],
+  ["Come on then, pardner! Let's see what you're made of!","Now we're talking! Side by side like a rodeo, partner!","Ain't nobody tougher than Texas steel. Come get some!"],
+  ["Well butter my biscuit, that musta stung!","Whoa, partner! That's gonna leave a mark!","Dang, that looked like it hurt. Y'all need a hug?"],
+  ["Dang it! That's the dirtiest trick in Texas!","Well shucks. You got by me. Don't get comfortable, partner.","Alright, alright. Enjoy it while it lasts, pardner!"],
+  ["Move it or lose it, partner! Here comes the truck!","Look in your mirror, partner! Big truck coming through!","Heads up, pardner! I'm about to roll right over you!"]],
+ "Renntransporter":[
+  ["Hah. Hah. Hah. Small car. Small problem.","Hah. You drive like a broken shopping cart.","Hah hah. Slow. Very slow. Did you pack lunch for the trip?"],
+  ["Gone. Like paperwork on a Friday.","Passed. Do not take it personally. Take it professionally.","Behind me now. Where small cars belong."],
+  ["You push. I move. Not for long.","Closer. Good. Now you feel the weight.","Side by side. Try me. I carry cargo heavier than you."],
+  ["Ach. Tragic. Mind the barrier next time.","Bad luck. Or bad driving. Probably both.","Careful. The road is not a pillow."],
+  ["You tickle me. I will remember this.","You passed me. Enjoy it. The truck always finds the line.","Annoying. But I am still heavy. And I am still coming."],
+  ["Make room. The big truck is coming through.","Behind you. Move left. Or be moved.","I see your bumper. It looks lonely. I will keep it company."]],
+ "AMG 6x6":[
+  ["HAHAHA! Run, little cars! RUN!","Ha ha ha! Weak! You are all so weak!","Ha ha ha ha! Is that all you have, tiny little car?"],
+  ["Out of my way! Nothing stops me!","Move! The beast is passing through!","Behind me! Where the weak belong!"],
+  ["Closer! I want to crush you personally!","Come on! Try to stop six wheels of fury!","Side by side? You are brave. Brave and tiny!"],
+  ["CRUNCH! Another one bites the dust!","Ha! Smashed! Who is next?","That sound? That was your car losing the argument!"],
+  ["You dare touch me?! I'll flatten you for that!","You passed me?! Enjoy it! I will run you down!","Enough! You are not getting away! Nobody does!"],
+  ["I'm coming for you! You can't escape the beast!","I smell fear! I am right on your tail!","Run! Run faster! I am almost on top of you!"]]};
+const NOHIT=new Set(["ferrari","audi","nissan"]),TPR={1:0,2:1,3:0,4:2,5:2,6:0};   // powers that touch nobody; type priority (only used to pick between simultaneous candidates)
+let TN={cur:null,until:0,gap:0,done:false,id:0,acc:0,hp:100,voice:false,hard:0};
+// ---- voices: Myvi and Jaecoo female, the rest male; each with its own pitch/speed (the browser decides which voices exist) ----
+let VOICES=[];function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}}
+try{if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}}catch(e){}
+const FEM=/female|woman|zira|aria|jenny|samantha|victoria|karen|moira|tessa|fiona|susan|hazel|serena|allison|ava\b|joanna|salli|kendra|kimberly|emma|amy|libby|sonia|natasha|heera|veena|catherine|linda|eva\b|nicole|olivia|google us english/i,
+ MAL=/\bmale\b|david|mark|george|guy|daniel|alex\b|fred|james|richard|thomas|ryan|brian|davis|christopher|eric|roger|steffan|liam|aaron|arthur|oliver|rishi|ravi|google uk english male/i;
+const VP={"Ferrari":[1,.95],"Audi":[.75,.85],"Myvi":[1.55,1.18],"Nissan GT":[.9,.92],"Jaecoo":[1.05,.88],"F-150":[.7,1],"Renntransporter":[.45,.8],"AMG 6x6":[.6,1.12]},MALES=["Ferrari","Audi","Nissan GT","F-150","Renntransporter","AMG 6x6"];
+// what the voice reads is not always what the subtitle shows: laughs are spaced out so they are laughed, and ALL-CAPS words are lowered so they are not spelled letter by letter
+function spk(s){
+ s=s.replace(/\b(a?)((?:h[ae]){2,})h?\b/gi,(m,a,h)=>(a?a.toLowerCase()+'h ':'')+h.toLowerCase().match(/h[ae]/g).map(x=>x==='he'?'heh':'ha').join(' '));
+ return s.replace(/\b[A-Z]{2,}\b/g,w=>w[0]+w.slice(1).toLowerCase());
+}
+function speak(text,c,id){
+ if(!sOn||!('speechSynthesis' in window))return;
+ try{const f=c.name==='Myvi'||c.name==='Jaecoo',pool=VOICES.filter(v=>f?FEM.test(v.name):(!FEM.test(v.name)&&MAL.test(v.name))),ok=pool.length>0,P=ok?pool:VOICES,gi=f?(c.name==='Jaecoo'?1:0):MALES.indexOf(c.name),vp=VP[c.name]||[1,1];
+  const u=new SpeechSynthesisUtterance(spk(text));if(P.length)u.voice=P[gi%P.length];u.lang=u.voice?u.voice.lang:'en-US';
+  u.pitch=Math.max(0,Math.min(2,vp[0]*(ok?1:f?1.3:.85)));u.rate=vp[1];u.volume=1;
+  u.onend=u.onerror=()=>{if(TN.cur&&TN.cur.id===id){TN.done=true;TN.until=t+.3}};
+  TN.voice=true;TN.until=1e9;TN.hard=t+Math.max(6,TN.cur.dur*2.5);
+  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){TN.voice=false}
+}
+function tauntStop(){TN.cur=null;TN.voice=false;try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+function tauntReset(){tauntStop();TN={cur:null,until:0,gap:0,done:false,id:0,acc:0,hp:100,voice:false,hard:0}}
+function tEnd(){TN.cur=null;TN.voice=false;try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+function tSay(c,type,cut,pass){   // start a taunt if the conditions allow it (only one at a time; power reactions may cut in on the other types)
+ if(!CFG.TAUNT||state!=='race'||!LINES[c.name]||c.gone)return false;
+ if(TN.cur){if(!(cut&&type===5&&TN.cur.c===c))return false;tEnd()}   // a second taunt never starts before the current one has ended - except one: the rival who is talking gets hit by the player's power, and its hit reaction cuts in at once
+ const vs=LINES[c.name][type-1],lv=(c.lastV=c.lastV||{});let al=vs.map((_,i)=>i);if(type===5&&pass)al=al.filter(i=>i>0);   // 3 lines per situation; being passed (no hit) uses only the two neutral ones
+ if(al.length>1)al=al.filter(i=>i!==lv[type]);   // never the same line twice in a row for this rival and situation
+ const vi=al[Math.random()*al.length|0];lv[type]=vi;const text=vs[vi],dur=Math.max(2.2,text.length*.075+.6);
+ TN.cur={c,type,text,dur,t0:performance.now(),id:++TN.id};TN.until=t+dur+.4;TN.done=false;TN.voice=false;
+ speak(text,c,TN.id);return true;
+}
+function pwHit(src,Y){   // a power just affected a car: if it hit the player the owner gloats (4), if the player's power hit a rival that rival complains (5)
+ if(!CFG.TAUNT||state!=='race')return;
+ if(Y===pl&&src!==pl)tSay(src,4);else if(src===pl&&Y!==pl)tSay(Y,5,true);
+}
+function tauntTick(dt){
+ if(TN.cur&&(state!=='race'||(TN.voice?((TN.done&&t>=TN.until)||t>=TN.hard):t>=TN.until)))tEnd();
+ if(!CFG.TAUNT||state!=='race'||pl.gone)return;
+ TN.acc+=dt;if(TN.acc<.2)return;const d=TN.acc;TN.acc=0;
+ const dh=TN.hp-pl.hp;TN.hp=pl.hp;
+ if(t<6)return;
+ const rk=cars.filter(c=>c!==pl&&!c.gone&&!c.fin),gp=c=>(c.p-pl.p)*SP,dist=c=>Math.hypot(c.x-pl.x,c.y-pl.y),cand=[];
+ if(dh>=10){const near=rk.filter(c=>dist(c)<700).sort((a,b)=>dist(a)-dist(b));   // you crashed or got shoved: a rival whose power touches nobody gloats (4), otherwise the nearest one sneers (1)
+  if(near.length){const nh=near.find(c=>NOHIT.has(c.spk));cand.push(nh?[nh,4]:[near[0],1])}}
+ for(const c of rk){
+  const g=gp(c),ah=g>30?1:g<-30?-1:0,dd=dist(c);
+  if(ah===1&&c.tAh===-1&&dd<500)cand.push([c,2]);if(ah===-1&&c.tAh===1&&dd<500)cand.push([c,5,1]);if(ah)c.tAh=ah;   // you passed it: the same disdain reaction as being hit by your power, without cutting in   // was behind you, now ahead: it passed you
+  c.tBt=(dd<125&&Math.abs(g)<70)?(c.tBt||0)+d:0;if(c.tBt>=1.2){cand.push([c,3]);c.tBt=0}   // door to door
+  c.tAl=(g<-30&&g>-260&&dd<260&&Math.hypot(c.vx,c.vy)>=Math.hypot(pl.vx,pl.vy)*.97)?(c.tAl||0)+d:0;if(c.tAl>=.8){cand.push([c,6]);c.tAl=0}   // right behind you, not slower
+  c.tSn=(g>150&&g<900&&dd<900)?(c.tSn||0)+d:0;if(c.tSn>=3){c.tSn=0;if(Math.random()<.4)cand.push([c,1])}}   // you are behind it
+ const ok=cand;
+ if(ok.length&&!TN.cur){const mx=Math.max(...ok.map(a=>TPR[a[1]])),top=ok.filter(a=>TPR[a[1]]===mx),p=top[Math.random()*top.length|0];tSay(p[0],p[1],false,p[2])}
+}
+// ---- portraits: drawn faces with an animated mouth ----
+const FACE={
+ "Ferrari":{sk:"#e0b08a",hr:"slick",hc:"#1b1410",ac:"shades",cl:"#c0392b",eb:-1},
+ "Audi":{sk:"#ebc9a8",hr:"short",hc:"#9aa3ad",ac:"glasses",cl:"#1e1f24",eb:-1},
+ "Myvi":{sk:"#d9a070",hr:"bob",hc:"#14100e",ac:"bow",cl:"#20c997",eb:0},
+ "Nissan GT":{sk:"#d8a67a",hr:"spike",hc:"#16171c",ac:"band",cl:"#1971c2",eb:0},
+ "Jaecoo":{sk:"#f0cfb0",hr:"long",hc:"#2a1a14",ac:"lips",cl:"#2f9e44",eb:1},
+ "F-150":{sk:"#e6b690",hr:"hat",hc:"#6b4a2b",ac:"stache",cl:"#c2255c",eb:0},
+ "Renntransporter":{sk:"#dcae8c",hr:"bald",hc:"#8a8f94",ac:"beard",cl:"#495057",eb:-1},
+ "AMG 6x6":{sk:"#c98e68",hr:"mohawk",hc:"#7048e8",ac:"scar",cl:"#5f3dc4",eb:-1}};
+function drawFace(g,x,y,w,h,c,sp,now){
+ const F=FACE[c.name]||FACE.Ferrari,cx=x+w/2,fr=h*.27,fy=h*.33,cy=y+h*.5+(sp?Math.sin(now/110)*h*.012:0),P2=2*Math.PI,
+  E=(a,b,rx,ry,s,e)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,s||0,e||P2);g.fill()},
+  B=(a,b,ww,hh,r)=>{g.beginPath();g.roundRect(a,b,ww,hh,r);g.fill()};
+ g.fillStyle=c.color;g.fillRect(x,y,w,h);g.fillStyle="rgba(0,0,0,.5)";g.fillRect(x,y,w,h);
+ g.fillStyle="rgba(255,255,255,.08)";for(let i=-1;i<7;i++){const q=x+i*w/5;g.beginPath();g.moveTo(q,y+h);g.lineTo(q+w/10,y+h);g.lineTo(q+w/10+w/3,y);g.lineTo(q+w/3,y);g.fill()}
+ g.fillStyle=F.cl;E(cx,y+h*1.05,w*.3,h*.38,Math.PI,P2);
+ g.fillStyle=F.sk;g.fillRect(cx-fr*.3,cy+fy*.6,fr*.6,fy*.6);
+ g.fillStyle=F.hc;
+ if(F.hr==="bob")E(cx,cy-fy*.1,fr*1.3,fy*1.15);
+ if(F.hr==="long"){E(cx,cy-fy*.1,fr*1.28,fy*1.12);g.fillRect(cx-fr*1.28,cy,fr*2.56,fy*1.3)}
+ g.fillStyle=F.sk;E(cx,cy,fr,fy);E(cx-fr,cy+fy*.05,fr*.15,fy*.18);E(cx+fr,cy+fy*.05,fr*.15,fy*.18);
+ if(F.ac==="beard"){g.fillStyle=F.hc;E(cx,cy+fy*.4,fr*.98,fy*.66,0,Math.PI)}
+ g.fillStyle=F.hc;
+ if(F.hr==="slick"||F.hr==="short"||F.hr==="bob"||F.hr==="long"){E(cx,cy-fy*.35,fr*1.05,fy*(F.hr==="short"?.62:.72),Math.PI,P2);if(F.hr==="slick"){g.fillStyle="rgba(255,255,255,.25)";E(cx-fr*.3,cy-fy*.8,fr*.35,fy*.07)}}
+ if(F.hr==="spike")for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(cx+i*fr*.4-fr*.22,cy-fy*.8);g.lineTo(cx+i*fr*.4,cy-fy*1.4+Math.abs(i)*fy*.12);g.lineTo(cx+i*fr*.4+fr*.22,cy-fy*.8);g.fill()}
+ if(F.hr==="mohawk"){g.beginPath();g.moveTo(cx-fr*.22,cy-fy*.85);g.lineTo(cx-fr*.1,cy-fy*1.55);g.lineTo(cx+fr*.1,cy-fy*1.55);g.lineTo(cx+fr*.22,cy-fy*.85);g.fill()}
+ if(F.hr==="hat"){B(cx-fr*.8,cy-fy*1.4,fr*1.6,fy*.7,6);g.fillStyle="#3b2a18";g.fillRect(cx-fr*.8,cy-fy*.85,fr*1.6,fy*.1);g.fillStyle=F.hc;E(cx,cy-fy*.72,fr*1.75,fy*.17)}
+ if(F.hr==="bald"){g.fillStyle="rgba(255,255,255,.18)";E(cx-fr*.3,cy-fy*.82,fr*.3,fy*.08)}
+ const ex=fr*.42,ey=cy-fy*.1,bl=(now%4200)<130;
+ for(const s of[-1,1]){g.fillStyle="#fff";E(cx+s*ex,ey,fr*.2,bl?1:fy*.1);if(!bl){g.fillStyle="#1a1a1a";E(cx+s*ex+fr*.03,ey,fr*.09,fy*.07)}}
+ g.strokeStyle="#2a2220";g.lineWidth=Math.max(2,h*.02);
+ for(const s of[-1,1]){const by=ey-fy*.22,ei=F.eb<0?fy*.06:F.eb>0?-fy*.02-(s>0?fy*.06:0):0,eo=F.eb<0?-fy*.03:F.eb>0?-fy*.05-(s>0?fy*.04:0):0;g.beginPath();g.moveTo(cx+s*(ex-fr*.2),by+ei);g.lineTo(cx+s*(ex+fr*.22),by+eo);g.stroke()}
+ g.strokeStyle="rgba(0,0,0,.25)";g.lineWidth=1.5;g.beginPath();g.moveTo(cx,ey+fy*.05);g.lineTo(cx-fr*.07,cy+fy*.28);g.lineTo(cx+fr*.06,cy+fy*.28);g.stroke();
+ if(F.ac==="shades"){g.fillStyle="#0b0b10";B(cx-fr*.8,ey-fy*.13,fr*.7,fy*.26,4);B(cx+fr*.1,ey-fy*.13,fr*.7,fy*.26,4);g.fillRect(cx-fr*.12,ey-fy*.05,fr*.24,fy*.05);g.fillStyle="rgba(255,255,255,.3)";g.fillRect(cx-fr*.62,ey-fy*.1,fr*.25,fy*.04)}
+ if(F.ac==="glasses"){g.strokeStyle="#cfd8dc";g.lineWidth=2;for(const s of[-1,1]){g.beginPath();g.roundRect(cx+s*ex-fr*.27,ey-fy*.14,fr*.54,fy*.28,3);g.stroke()}g.beginPath();g.moveTo(cx-fr*.15,ey);g.lineTo(cx+fr*.15,ey);g.stroke()}
+ if(F.ac==="bow"){g.fillStyle=F.cl;g.beginPath();g.moveTo(cx+fr*.7,cy-fy*.78);g.lineTo(cx+fr*1.15,cy-fy*1.0);g.lineTo(cx+fr*1.15,cy-fy*.56);g.fill();g.beginPath();g.moveTo(cx+fr*.7,cy-fy*.78);g.lineTo(cx+fr*.25,cy-fy*1.0);g.lineTo(cx+fr*.25,cy-fy*.56);g.fill()}
+ if(F.ac==="band"){g.fillStyle=F.cl;g.fillRect(cx-fr*1.03,cy-fy*.66,fr*2.06,fy*.15);E(cx+fr*1.05,cy-fy*.58,fr*.16,fy*.12)}
+ if(F.ac==="lips"){g.fillStyle=F.cl;E(cx-fr,cy+fy*.3,fr*.07,fy*.1);E(cx+fr,cy+fy*.3,fr*.07,fy*.1)}
+ if(F.ac==="stache"){g.fillStyle=F.hc;E(cx-fr*.2,cy+fy*.34,fr*.22,fy*.07);E(cx+fr*.2,cy+fy*.34,fr*.22,fy*.07)}
+ if(F.ac==="scar"){g.strokeStyle="#b02a30";g.lineWidth=2;g.beginPath();g.moveTo(cx+fr*.3,cy-fy*.2);g.lineTo(cx+fr*.55,cy+fy*.35);g.stroke()}
+ const my=cy+fy*.55,mw=fr*.4,op=sp?Math.max(.05,Math.abs(Math.sin(now/90))*(.55+.45*Math.sin(now/260+1))):0;   // mouth opens and closes while the line is spoken
+ if(op>.14){g.fillStyle="#4a0d10";E(cx,my,mw,fy*.11*op+2);g.fillStyle="#fff";g.fillRect(cx-mw*.7,my-fy*.11*op,mw*1.4,Math.min(4,fy*.04*op+1))}
+ else{g.strokeStyle=(F.ac==="lips"||c.name==="Myvi")?"#d6336c":"#5a2a22";g.lineWidth=2.5;g.beginPath();g.moveTo(cx-mw,my-1);g.quadraticCurveTo(cx,my+fy*.12,cx+mw,my-1);g.stroke()}
+ if(F.ac==="lips"&&op>.14){g.strokeStyle="#e03131";g.lineWidth=2;g.beginPath();g.ellipse(cx,my,mw,fy*.11*op+2,0,0,P2);g.stroke()}
+}
+function drawTaunt(px,py,pw,top){   // the 16:9 screen, sitting just above the "Race completed" window
+ const k=TN.cur,now=performance.now(),age=(now-k.t0)/1000;let w=pw,h=w*9/16;
+ if(py-8-h<top){h=py-8-top;w=h*16/9}
+ if(h<50)return;
+ const x=px+pw-w,y=py-8-h,sp=TN.voice?!TN.done:age<k.dur,a=Math.min(1,age/.18);
+ ctx.save();ctx.globalAlpha=a;rr(x,y,w,h,10);ctx.clip();
+ drawFace(ctx,x,y,w,h,k.c,sp,now);
+ const fs=Math.max(9,Math.round(h*.085));ctx.font="bold "+fs+"px system-ui";ctx.textAlign="left";
+ const words=k.text.split(" "),ln=[];let cur="";
+ for(const wd of words){const tr=cur?cur+" "+wd:wd;if(ctx.measureText(tr).width>w-14&&cur){ln.push(cur);cur=wd}else cur=tr}ln.push(cur);
+ const lh=fs+2,ch=ln.length*lh+8;ctx.fillStyle="rgba(0,0,0,.72)";ctx.fillRect(x,y+h-ch,w,ch);
+ ctx.fillStyle="#fff";ln.forEach((s,i)=>ctx.fillText(s,x+7,y+h-ch+4+fs+i*lh-1));
+ const nm=(k.c.dn||k.c.name).toUpperCase();ctx.font="bold "+Math.max(9,Math.round(h*.075))+"px system-ui";const nw=ctx.measureText(nm).width;
+ ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(x+6,y+6,nw+14,fs+6);ctx.fillStyle=k.c.color==="#495057"?"#dee2e6":k.c.color;ctx.fillText(nm,x+13,y+6+fs);
+ if(sp&&((now/350)|0)%2){ctx.fillStyle="#ff3b30";ctx.beginPath();ctx.arc(x+w-12,y+13,4,0,6.3);ctx.fill()}
+ ctx.restore();
+ ctx.save();ctx.globalAlpha=a;rr(x,y,w,h,10);ctx.lineWidth=2;ctx.strokeStyle=k.c.color;ctx.stroke();ctx.restore();
+}
+
+// ===== MENUS =====
+let ICON=null;
+function makeIcons(){const keep=ctx;ICON=VEH.map(v=>{const c=document.createElement('canvas');c.width=192;c.height=80;const g=c.getContext('2d');g.scale(2,2);g.translate(48,20);ctx=g;drawCar({L:v.L,W:v.W,t:v.t,color:v.c});return c.toDataURL()});ctx=keep}
+function startScreen(){
+ tauntStop();if(!ICON)makeIcons();
+ state='menu';ov.className='';const el=id=>document.getElementById(id);
+ const opt=(a,s)=>a.map((x,i)=>`<option value='${i}'${i===s?' selected':''}>${x.n||x}</option>`).join('');
+ const bar=(l,p)=>`<div class='b'><span>${l}</span><u><i style='width:${Math.max(4,Math.min(100,p))}%'></i></u></div>`;
+ ov.innerHTML=`<div class='card' style='max-width:540px;max-height:94vh;overflow:auto'><h1>Racers Showdown</h1><div class='cap'>by qinledotcom · Ver 6.4.2</div><p>Gas is automatic · <b>S/↓</b> brake · <b>A D/← →</b> steer · <b>Space</b> handbrake · <b>Q</b> reset · <b>E</b> special power · <b>P</b> autopilot · <b>Esc</b> pause<br>Pick your vehicle. The other 7 are your rivals.</p><button id='hp' class='sec'>How to play</button><div class='row'><label>Track <select id='tk'>${opt(TR,selT)}</select></label><label>Road <select id='sf'>${opt(['Asphalt','Dirt','Brick'],SURF)}</select></label><label>Weather <select id='we'>${opt(['Sunny','Rain','Snow'],WEA)}</select></label><label>Laps <select id='lp'>${[1,2,3,5].map(n=>'<option'+(n===CFG.LAPS?' selected':'')+'>'+n+'</option>').join('')}</select></label></div><div class='mp'><canvas id='mpc' width='680' height='280'></canvas><div id='mpn'></div></div><div class='row' style='margin-top:10px'><label class='sw'>Power-ups <input type='checkbox' id='pwsw'${CFG.PW?' checked':''}><span class='tk'></span><b id='pwl'>${CFG.PW?'On':'Off'}</b></label><label class='sw'>Taunts <input type='checkbox' id='tnsw'${CFG.TAUNT?' checked':''}><span class='tk'></span><b id='tnl'>${CFG.TAUNT?'On':'Off'}</b></label><label class='sw' title='All 8 racers drive the car you pick'>Same cars <input type='checkbox' id='scsw'${CFG.SAME?' checked':''}><span class='tk'></span><b id='scl'>${CFG.SAME?'On':'Off'}</b></label></div><p id='cn' style='font-size:12px'></p><div id='cg'></div><div class='fb'><button class='snd' title='Sound effects'>&#128266;</button><button id='go'>Start race</button></div></div>`;
+ const ORD=VEH.map((v,i)=>i);{const a=VEH.findIndex(v=>v.n==='Myvi'),b=VEH.findIndex(v=>v.n==='Nissan GT');ORD[a]=b;ORD[b]=a}   // selection screen order only: Myvi and Nissan GT swap places
+ const draw=()=>{el('cg').innerHTML=ORD.map(i=>{const v=VEH[i];return `<div class='cc${i===selC?' on':''}' data-i='${i}'>${CFG.PW?`<div class='pt'><div class='gp'>\u26a1 ${v.pn}</div><div style='font-size:11px;opacity:.8;margin-bottom:3px'>${v.pd}</div></div>`:''}<img src='${ICON[i]}' alt='' style='display:block;margin:0 auto 4px;width:96px;height:40px'><b>${v.n}</b>${bar('Top '+v.top+' km/h',(v.top-200)/1.4)}${bar('0\u2013100 '+v.t0.toFixed(1)+' s',(8-v.t0)/6*100)}${bar('Grip '+v.g.toFixed(2)+' g',v.g/2.4*100)}${bar('Strength '+v.S+'/15',v.S/15*100)}</div>`}).join('')};
+ const drawMap=()=>{const cv=el('mpc'),g=cv.getContext('2d'),w=cv.width,h=cv.height,m=26,sc=Math.min((w-2*m)/(MN[2]-MN[0]),(h-2*m)/(MN[3]-MN[1])),ox=(w-(MN[2]-MN[0])*sc)/2,oy=(h-(MN[3]-MN[1])*sc)/2;g.clearRect(0,0,w,h);
+  g.lineJoin='round';g.lineCap='round';const path=()=>{g.beginPath();for(let q=0;q<N;q+=6){const X=ox+(T[q].x-MN[0])*sc,Y=oy+(T[q].y-MN[1])*sc;q?g.lineTo(X,Y):g.moveTo(X,Y)}g.closePath()};
+  g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=13;path();g.stroke();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4;path();g.stroke();
+  const sx=ox+(T[0].x-MN[0])*sc,sy=oy+(T[0].y-MN[1])*sc;g.strokeStyle='#ff3b30';g.lineWidth=5;g.beginPath();g.moveTo(sx-NX[0]*12,sy-NY[0]*12);g.lineTo(sx+NX[0]*12,sy+NY[0]*12);g.stroke();g.fillStyle='#ffd43b';g.font='bold 14px system-ui';g.textAlign='center';g.fillText('START',sx+NX[0]*30,sy+NY[0]*30+5);
+  el('mpn').textContent=TR[selT].n};
+ draw();drawMap();
+ el('tk').onchange=e=>{build(+e.target.value);reset();draw();drawMap()};
+ const cond=()=>{const a=['Off-road: '+['top speed -30%','top speed -45%, braking +30%, accel -10%','top speed +25% on the -30% base (net -12.5%), braking -80%, accel -65%'][WEA]];if(SURF===1)a.push('Dirt: top speed -8% (high grip) to -28% (low grip)');if(SURF===2)a.push('Brick: grip falls up to 45% with speed; low-grip cars lose up to 40% acceleration');if(WEA===1)a.push(['Rain on asphalt: grip -22%','Rain on dirt: top speed -12%','Rain on brick: acceleration -15%'][SURF]);if(WEA===2)a.push(['Snow on asphalt: braking -55%','Snow on dirt: braking +40%','Snow on brick: grip -20%, acceleration +15%'][SURF]);if(!SURF&&!WEA)a.unshift('Asphalt + sunny: no stat changes');if(CFG.SAME)a.push('Same cars: all 8 racers drive the car you pick');el('cn').innerHTML='<b>Conditions:</b> '+a.join('; ')+'. Grid is set by each car\'s expected pace on this track and these conditions: weakest in front.'};
+ el('sf').onchange=e=>{SURF=+e.target.value;reset();draw();cond()};el('we').onchange=e=>{WEA=+e.target.value;reset();draw();cond()};cond();
+ el('cg').onclick=e=>{const d=e.target.closest('.cc');if(d){selC=+d.dataset.i;draw();reset()}};
+ el('pwsw').onchange=e=>{CFG.PW=e.target.checked;el('pwl').textContent=CFG.PW?'On':'Off';draw()};
+ el('tnsw').onchange=e=>{CFG.TAUNT=e.target.checked;el('tnl').textContent=CFG.TAUNT?'On':'Off'};
+ el('scsw').onchange=e=>{CFG.SAME=e.target.checked;el('scl').textContent=CFG.SAME?'On':'Off';reset();cond()};
+ el('go').onclick=()=>{CFG.LAPS=+el('lp').value;CFG.PW=el('pwsw').checked;CFG.TAUNT=el('tnsw').checked;CFG.SAME=el('scsw').checked;startRace()};sndBind();el('hp').onclick=showHelp;
+ reset();
+}
+function showHelp(){
+ state='menu';ov.className='';
+ ov.innerHTML=`<div class='card help' style='max-width:580px;max-height:94vh;overflow:auto'><h1>How to play</h1>
+<h2>Controls (keyboard / touch buttons)</h2><ul>
+<li><b>Gas</b> is automatic: your car always accelerates. Braking cuts the gas.</li>
+<li><b>Brake</b> (S, ↓ / BRAKE buttons): stops you from 100 to 0 km/h in 7 s at first. Every millisecond you keep it down shortens that time, down to 2 s once held for 3 s (the cap). It resets about 0.75 s after release. Low grip and snow lengthen stopping; held at standstill you reverse.</li>
+<li><b>Steer</b> (A D, ← → / ◀ ▶ buttons): steering is instant, but holding a turn has a cost. Your speed bleeds off a little at a time, up to a limit set by your grip, reached after about 1.5 s of holding: 20% for the AMG 6x6, and the lower your grip the more you lose (the Ferrari goes up to about 28%). Once that limit is reached, your grip starts dropping, up to 35% (about 2 s more), so the car slides wide. Let go and the speed returns quickly while grip regains slowly (about 3 s). The speedometer shows the live turn load. At speed the car also turns slower: yaw is limited by grip ÷ speed.</li>
+<li><b>Handbrake</b> (Space): loosens the rear so the car slides and rotates, and bleeds speed.</li>
+<li><b>Reset</b> (Q / RESET): puts you back on the road at your spot, facing forward, speed 0. For 3 s you are a ghost: flickering, no damage, and no car can touch you, cars drive straight through you and you through them.</li>
+<li><b>Special power</b> (E / the POWER buttons next to each BRAKE): fires your car's power once the orange gauge is full. See Special powers below.</li>
+<li><b>Autopilot</b> (P / Autopilot button; switches itself off when you finish): a smart AI drives for you (racing line, planned braking, traffic reading). While it is on, all driving controls are disabled; only UI commands (pause, sound, P) work. Press P again to take over.</li>
+<li><b>Pause</b> (Esc / Pause button). The sound button sits under the ranking window.</li></ul>
+<h2>Race rules</h2><ul>
+<li>Rolling start: all cars glide in a zig-zag formation (1st is half a car ahead of 2nd, then a 2-car gap, alternating) at the slowest car's top speed, 5 s countdown, then GO. The starting grid is worked out from each car's expected pace on the chosen track, road and weather (corners favour grip, long straights favour top speed, acceleration helps both), and the weakest starts in front.</li>
+<li>Ranking is by distance covered; finishing order decides once cars finish.</li>
+<li><b>Slow car boost</b> (the blue part of the speedometer and the blue bar under it) is measured against 1st place, and every 4000 px behind the leader is one tier. 1st place gets none. Every other rank gets at least +16% top speed from the first pixel behind the leader, rising smoothly to +28% at 4000 px. A car that is 3rd or lower and more than 4000 px behind adds reduced steps on top: each further 4000 px adds up to 28% of that 28% (+7.84%), and a car can collect one extra step for each rank it has dropped below 2nd (3rd up to 1 step, 4th up to 2, and so on). Example: 3rd place 5000 px behind gets 28% plus a quarter step (about 30% in all); 4th place 9000 px behind gets 28% plus a full step and a quarter (about 37.8% in all). Both the lost rank and the 4000 px threshold must be met, so a 4th place car within 4000 px of the leader only gets up to 28%. The percentages are taken of 400 km/h for every car, so each rank gets the same extra km/h whatever the car's own top speed (28% = +112 km/h, 16% = +64 km/h). Acceleration gets half of the percentage as a multiplier. It keeps applying after 1st place has finished the race. Gain a rank or close the gap and it drops.</li>
+<li>When the <b>first car finishes</b>, a 45 s clock starts. When it ends, the race ends and every car still running is <b>DNF</b>. It also ends early if everyone has finished.</li>
+<li>Auto-reset (with the 3 s ghost): 5 s off the road (skipped while the car is facing forward at 40% of its top speed or more), 5 s driving or facing the wrong way (a red REVERSE flashes), or 5 s standing still. This applies to the rivals and to the autopilot; when you drive yourself you are never auto-reset (use Q / RESET). The AI and autopilot never reset early: they try to steer back, and only reset if they fail within 5 s.</li></ul>
+<h2>Vehicle stats</h2><ul>
+<li><b>Top speed</b> and <b>0–100</b> set how fast and how quickly you go. <b>Grip</b> drives cornering, braking and steering lock speed. <b>Strength</b> (0–15) decides who pushes whom. Every car's base grip is +0.8 g higher than before (an addition, not a multiplier), perfect-grip powers are now 2.8 g, and the dirt, uneven-road, braking and turn-bleed effects keep their old balance.</li>
+<li><b>Health</b>: each HP lost costs 0.2% top speed and 0.05% acceleration. You heal slowly while on the road and not hit for 3 s. You never heal while off the road.</li></ul>
+<h2>Road, weather and off-road</h2><ul>
+<li><b>Dirt</b>: top speed -8% (high grip) to -28% (low grip). <b>Brick</b>: grip falls up to 45% as speed rises; low-grip cars lose up to 40% acceleration.</li>
+<li><b>Rain</b>: asphalt grip -22%; dirt top speed -12%; brick acceleration -15%. <b>Snow</b>: asphalt braking -55%; dirt braking +40%; brick grip -20% but acceleration +15%.</li>
+<li><b>Off-road</b> (the wide strip between the kerb and the wall, 150 px wider each side than before; grip -40%). Sun: top speed -30%. Rain: top speed -45%, braking +30%, acceleration -10%. Snow: top speed +25% on the -30% base (net -12.5%), braking -80%, acceleration -65%.</li>
+<li><b>Lighting</b> follows the race condition. Sunny: low warm sun, long hard shadows from cars, trees and crowd, and a sun glow on the screen edge. Rain: dark overcast, short soft shadows, headlights on. Snow: cold bright bloom, soft blue shadows, lamps dimly on. Dirt adds a dusty golden haze. Brake lights glow when cars brake in the dark.</li>
+<li><b>Walls</b>: you bounce off, lose some speed and take damage (hits under 12 km/h do none). Trees and crowd are kept clear of the road and the off-road strip.</li></ul>
+<h2>How contact works (push system)</h2><ul>
+<li>No more knocks or bounces. Every car has a <b>power</b> = Strength × speed^1.5. When two cars touch, the one with more power pushes the other aside.</li>
+<li>The weaker car is shoved away, <b>loses grip</b> while it is pushed, and <b>yaws</b> by the angle and the spot where it is pushed (a shove at the rear spins it, a shove from dead ahead barely turns it). The bigger the power gap, the stronger all of this is.</li>
+<li>A weaker car pushing a stronger one does almost nothing to it, and the effect fades fast as the gap grows. Cars of nearly equal power only nudge each other.</li>
+<li>Side by side, the stronger car keeps pressing the weaker one away, faster the bigger the gap and the harder it is driving into it.</li>
+<li>Damage: the weaker car takes closing speed (km/h) × 0.12; the stronger takes a quarter of that, scaled down by the power ratio squared. Under 12 km/h does nothing, with a 0.15 s cooldown.</li>
+<li>Rivals keep their personalities: the <b>Ferrari</b> avoids contact most, and aggression rises through the list to the <b>AMG 6x6</b>.</li></ul>
+<h2>Game modes</h2><ul>
+<li><b>Same cars</b> (switch on the start screen): all 8 racers drive the car you picked. The 7 rivals get numbered names (for example Ferrari 1 to Ferrari 7) and their own colors, and you keep the car's real color. It works with the Power-ups switch on (every racer has the same power) or off (no powers at all). Track, road, weather and laps work as usual, and the slow car boost keeps the race close. In this mode every car's rear end is a weak spot: a car hit from behind is damaged and thrown off its line (spin and grip loss, with no free forward push) by the one that hits it, even when its power would normally protect it (Nissan immunity, the Renntransporter barrier and the AMG crush do not cover the rear). With a field of Myvis all using Leapfrog, a Myvi that gets hit from behind by another leapfrogging Myvi is flipped like any other car.</li></ul>
+<h2>Special powers (E / POWER buttons)</h2><ul>
+<li>Power-ups can be switched off with the Power-ups switch on the start screen. Every car has one power. The <b>orange gauge</b> under the health bar fills whenever your car is moving forward along the track (not facing the wrong way), whatever your HP, at twice the speed HP heals (0.2 per metre on the road) and at half that speed when you are off the road, measured in seconds of power, so a shorter power fills its gauge sooner. Each car also has its own charge-speed factor (listed with each power below), applied on top of that. A power can only be launched with a full gauge. When you fire it, every car reaches its top speed within 0.3 s, and the gauge drains as it runs. Press the power key again to switch it off early: the gauge keeps what is left and recharges from there. Any car physically hit by another car's power (barrier, leapfrog, crusher) cannot reset for 5 s (a Ferrari in Overdrive is never locked); oil and the slow field do not block resets. Rivals and autopilot switch their power off the moment a hit sends them into reverse, so they never boost backwards. They use their powers in two styles. The Ferrari, Audi and Nissan GT have defensive powers: they fire them to boost on a long straight, to get past a rival ahead, in the closing stretch, and to avoid being hit when a stronger car closes in or a rival's power is about to land on them. Myvi, Jaecoo, F-150, Renntransporter and AMG 6x6 use theirs to disrupt, when a rival is within reach of the effect (Myvi: a rival ahead; Jaecoo, Renntransporter and AMG: a rival close by; F-150: a rival following behind), to get past a rival ahead, and as a speed boost when no rival is within 350 px. Once any car has finished the race, every rival fires its power as soon as it is charged to get home quickly, whether or not another car is near. While an impact power (Myvi, Renntransporter, AMG 6x6) is on, that car goes on a rampage: it hunts the most vulnerable rival within 800 px (weaker, wounded or ahead of it), driving faster and ignoring the walls. When rivals want to overtake they look for a gap: they pick the lane with the most room, commit to it, and stay behind the car in front when there is none. They only shove a car aside when there is no gap and they are stronger.</li>
+<li><b>Ferrari - Overdrive</b>: 2 s, +80 km/h fixed. It is not invulnerable: it takes damage and can be knocked, flipped and crushed like any car, but no impact ever cuts its speed, which snaps back to its top speed (the boosted maximum) after every hit. Braking (or the handbrake) can still slow it, and it returns to top speed within 0.3 s of letting go. Collisions and walls still bounce it slightly and turn it away; its grip is never reduced (weather, surface, oil and collisions can't touch it) and is x1.24 with the boost and x1.5 on top of that, so it turns better than unboosted. <i>Charge speed 0.4x.</i></li>
+<li><b>Audi - Perfect Line</b>: 4 s, perfect grip, maximum acceleration, +125 km/h fading to 0. <i>Charge speed 0.6x.</i></li>
+<li><b>Myvi - Leapfrog</b>: drives through cars; each one touched spins round into reverse (animated half-turn) and cannot reset for 5 s (it can still steer). Every car it flips also gives the Myvi +40 km/h that fades out over 1.5 s, on top of its power bonus. 4 s, +45 km/h fixed. <i>Charge speed 0.85x.</i></li>
+<li><b>Nissan GT - Immunity</b>: 4.5 s, ignores road, weather and off-road effects, pushes, knocks, crushes and rival powers. +20 km/h fading to 0. <i>Charge speed 1x.</i></li>
+<li><b>F-150 - Oil Slick</b>: 5 s, drops an oil trail; a car on it has grip 0 and skids, and its grip then recovers gradually over 2 s, starting the moment it leaves the oil. Each patch shrinks until it disappears completely 2 s after it is laid, so the trail vanishes oldest first. Perfect grip and instant top speed for the F-150, plus +30 km/h fading to 0. <i>Charge speed 1x.</i></li>
+<li><b>Jaecoo - Slow Field</b>: 4.5 s, cars inside the field have 65% shaved off their maximum speed (their acceleration is untouched, and once they leave the field their top speed recovers gradually over 2 s). The field is 125 px and keeps its size for the whole power. The cap closes in over 0.2 s as a car enters (so it feels like drag, not a glitch) and takes 2 s to lift once it leaves. When the power is launched, an instant 140 px shock also cuts the current speed of every car in range by 40% (not the Nissan GT in Immunity or a Ferrari in Overdrive). +35 km/h fixed. <i>Charge speed 1.2x.</i></li>
+<li><b>Renntransporter - Barrier</b>: 5 s, a 65 px max-strength shield (plus an instant 140 px blast on activation that knocks away every car in range) that stays full size while the power is on and collapses to nothing over 1 s once it ends or is switched off, and knocks cars around like ragdolls: the car is launched away (a bonus knock plus the Renntransporter's own speed, on top of its own fading speed), so light cars fly far and often hit the wall, while heavy cars barely travel but are thrown off angle. It spins according to the angle and spot of the hit, takes damage (more from the side), loses its drive and grip for a moment (grip recovers over about 8 s) and cannot reset for 5 s. An AMG 6x6 touching the barrier does not crush it: the Renntransporter is knocked instead, keeping its HP and gauge. While it is on, the Renntransporter's strength rises to 50 (far past the normal cap of 15) for a super knock, and every car it knocks is launched with 3x the turning angle. Perfect grip, +50 km/h fading to 0. <i>Charge speed 1.5x.</i></li>
+<li><b>AMG 6x6 - Crusher</b>: 6.5 s, 2x size; any car it touches is crushed to 0 HP, 0 special and 0 speed, and cannot reset for 5 s. The AMG simply drives over the crushed car: no bump, no push. +120 km/h fading to 0. <i>Charge speed 1.2x.</i></li></ul>
+<h2>Taunts (rivals talk back)</h2><ul>
+<li>A small 16:9 screen pops up above <b>Race completed</b> showing the rival who is talking: an animated face with a moving mouth, a subtitle and a voice-over. Only one taunt plays at a time. One exception: if the rival who is talking gets hit by your power, its hit reaction cuts in at once. If a different rival is hit, nothing cuts in. Each rival has 6 situations with 3 different lines each (18 lines): a sneer, a taunt after passing you, a taunt while battling you, a gloat when their power hits you, disdain when your power hits them or when you simply pass them, and a taunt when they are about to pass you. The same situation never plays the same line twice in a row. Switch taunts off with the Taunts switch on the start screen.</li>
+<li>The voice-over uses your browser's built-in speech. Myvi and Jaecoo get female voices and everyone else male voices, each with its own pitch and speed. Which voices you hear depends on your device. The sound button mutes the voices too (the screen and subtitles stay).</li>
+<li>Powers that hit you: Myvi (flip), AMG 6x6 (crush), Renntransporter (knock), F-150 (oil) and Jaecoo (slow field). The Ferrari, Audi and Nissan GT powers touch nobody, so those three gloat when you crash or get shoved near them instead.</li></ul>
+<div class='fb'><button class='snd' title='Sound effects'>&#128266;</button><button id='hb'>Back</button></div></div>`;
+ document.getElementById('hb').onclick=startScreen;sndBind()}
+function togglePause(){
+ if(state==='race'||state==='countdown'||state==='finished'){prevState=state;state='paused';tauntStop();ov.className='';
+  ov.innerHTML='<div class="card"><h1>Paused</h1><button id="r">Resume</button><button id="q">Restart</button><button id="mn">Return to menu</button></div>';
+  document.getElementById('r').onclick=togglePause;document.getElementById('q').onclick=startRace;document.getElementById('mn').onclick=startScreen}
+ else if(state==='paused'){state=prevState;ov.className='hide'}
+}
+function endRace(){tauntStop();state='ended';shown=true;showResults()}
+function showResults(){
+ ov.className='';const rk=ranking();
+ ov.innerHTML=`<div class='card'><h1>Final results</h1><table>${rk.map((c,i)=>`<tr><td>${i+1}</td><td${c===pl?' style=font-weight:700':''}>${c===pl?'You \u00b7 ':''}${c.dn||c.name}</td><td>${c.fin?fmt(c.finT):'DNF'}</td></tr>`).join('')}</table><p>Your best lap: <b>${fmt(pl.best)}</b></p><button id='a'>Race again</button><button id='m'>Menu</button></div>`;
+ document.getElementById('a').onclick=startRace;document.getElementById('m').onclick=startScreen;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='race'||state==='countdown'))togglePause()});
+
+// ===== AUDIO (procedural WebAudio) =====
+let AC,NB,mOn=true,sOn=true,mg,sg,eng,eg,crowdG,skG,lastLap=-1,swell=0,mstep=0,windG,rainG,gravG,eng2,eg2;
+function initAudio(){
+ if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();
+ mg=AC.createGain();mg.gain.value=mOn?.16:0;mg.connect(AC.destination);sg=AC.createGain();sg.gain.value=sOn?.5:0;sg.connect(AC.destination);
+ NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);{const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const loop=(f,q)=>{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(sg);s.start();return g};
+ crowdG=loop(900,.6);skG=loop(2200,4);windG=loop(450,.4);rainG=loop(5200,.5);gravG=loop(1800,1.2);
+ eng=AC.createOscillator();eng.type='sawtooth';eg=AC.createGain();eg.gain.value=0;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;eng.connect(lp);lp.connect(eg);eg.connect(sg);eng.start();
+ eng2=AC.createOscillator();eng2.type='square';eg2=AC.createGain();eg2.gain.value=0;const l2=AC.createBiquadFilter();l2.type='lowpass';l2.frequency.value=400;eng2.connect(l2);l2.connect(eg2);eg2.connect(sg);eng2.start();
+ setTimeout(()=>{},0);
+}
+function note(f,d,type,v){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(mg);o.start();o.stop(n+d)}
+const BASS=[0,0,7,7,5,5,3,7],LEAD=[12,15,19,15,12,17,15,10];
+function music(){if(!mOn||!AC||AC.state!=='running')return;mstep++;const f=n=>110*Math.pow(2,n/12);
+ if(mstep%2===0)note(f(BASS[(mstep>>1)%8]),.26,'square',.45);
+ note(f(LEAD[mstep%8]+(((mstep>>3)%4)>2?5:0)),.13,'triangle',.4);
+ if(mstep%4===0){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.frequency.setValueAtTime(130,n);o.frequency.exponentialRampToValueAtTime(40,n+.12);g.gain.setValueAtTime(.9,n);g.gain.exponentialRampToValueAtTime(.001,n+.14);o.connect(g);g.connect(mg);o.start();o.stop(n+.15)}}
+function burst(f,d,v,ty){if(!AC||!sOn)return;const s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain(),n=AC.currentTime;s.buffer=NB;l.type=ty||'lowpass';l.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(l);l.connect(g);g.connect(sg);s.start();s.stop(n+d)}
+function beep(f,d){if(!AC||!sOn)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.3,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(sg);o.start();o.stop(n+d)}
+function hit(dist,m,k){if(dist>=900)return;const v=Math.min(1,m/600)*(1-dist/1000);if(k==='wall'){burst(450,.4,v);beep(95,.18)}else{burst(350,.3,v);burst(3500,.18,v*.7,'highpass')}}
+function audioUpdate(){
+ if(!AC||!sOn||!pl)return;const n=AC.currentTime,live=state==='race'||state==='countdown'||state==='finished',sp=Math.hypot(pl.vx,pl.vy);
+ eng.frequency.setTargetAtTime(60+(sp%140)*.8+sp*.06,n,.05);eg.gain.setTargetAtTime(live&&!pl.gone?.06+.08*pl.th:0,n,.1);
+ const spf=Math.min(1,sp/900);
+ windG.gain.setTargetAtTime(live?spf*.12+(WEA===2?.08:0):0,n,.2);
+ rainG.gain.setTargetAtTime(live&&WEA===1?.1:0,n,.3);
+ gravG.gain.setTargetAtTime(live&&!pl.gone&&(SURF===1||pl.off)?spf*.18:0,n,.1);
+ let nr=null,nd=1e9;for(const c of cars)if(c!==pl&&!c.gone){const d=Math.hypot(c.x-pl.x,c.y-pl.y);if(d<nd){nd=d;nr=c}}
+ eng2.frequency.setTargetAtTime(nr?50+(Math.hypot(nr.vx,nr.vy)%140)*.8:50,n,.05);eg2.gain.setTargetAtTime(live&&nr?Math.max(0,.1*(1-nd/900)):0,n,.1);
+ if(pl.lap!==lastLap){if(lastLap!==-1&&pl.lap>=0)swell=1;lastLap=pl.lap}swell=Math.max(0,swell-.004);
+ crowdG.gain.setTargetAtTime(live?ZN[pl.idx]*.22+swell*.35:0,n,.2);
+ skG.gain.setTargetAtTime(live&&!pl.gone&&(Math.abs(pl.vl)>60||(pl.hb&&sp>150))?Math.min(.3,Math.abs(pl.vl)/400):0,n,.05);
+}
+{const bs=document.getElementById('bs');
+ const sync=()=>{bs.style.opacity=sOn?1:.4;document.querySelectorAll('.snd').forEach(b=>b.style.opacity=sOn?1:.4);if(sg)sg.gain.value=sOn?.5:0};
+ bs.onclick=()=>{initAudio();sOn=!sOn;sync()};
+ window.sndBind=()=>document.querySelectorAll('.snd').forEach(b=>{b.style.opacity=sOn?1:.4;b.onclick=()=>{initAudio();sOn=!sOn;sync()}})}   // menu / How to play: the sound toggle lives in the floating bar instead of over the text
+
+// ===== TOUCH CONTROLS (only on touch-first devices) =====
+const TOUCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);
+const mc=document.getElementById('mc'),apb=document.getElementById('map');let mcShow=false;const pwb=[...document.querySelectorAll('.pw')];
+if(TOUCH){
+ mc.addEventListener('contextmenu',e=>e.preventDefault());
+ const cnt={};   // two BRAKE buttons share one key: it stays down while either is held
+ mc.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let d=false;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}if(!d){d=true;cnt[k]=(cnt[k]||0)+1;keys[k]=true}b.classList.add('on')});
+  const up=()=>{if(d){d=false;cnt[k]--;keys[k]=cnt[k]>0}b.classList.remove('on')};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
+ document.getElementById('mrs').addEventListener('pointerdown',e=>{e.preventDefault();if(!AP&&state==='race'&&!pl.gone&&pl.noRst<=0){pl.respawn();pl.inv=3}});
+ document.getElementById('mps').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
+ apb.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='race'||state==='countdown'||state==='finished')AP=!AP});
+}
+const bsBox=document.getElementById('tg');
+function touchUI(){
+ bsBox.style.display=(state==='menu'&&ov.className==='')?'none':'flex';   // hidden on the menu / How to play (a sound button sits in the floating bar there)
+ {const mtl=Math.round(mtLeft)+'px',mt=document.getElementById('mt');if(mtLeft>0&&mt.style.left!==mtl)mt.style.left=mtl}   // pause / autopilot sit in the middle of the gap between the status window and the minimap
+ {const tp=Math.round(sfxTop)+'px',lf=Math.round(sfxLeft)+'px';if(bsBox.style.top!==tp)bsBox.style.top=tp;if(bsBox.style.left!==lf)bsBox.style.left=lf}
+ const sh=TOUCH&&(state==='race'||state==='countdown'||(state==='finished'&&!shown));
+ if(sh!==mcShow){mcShow=sh;mc.style.display=sh?'block':'none';if(!sh)for(const k of['KeyA','KeyD','KeyS','KeyE'])keys[k]=false}
+ if(sh){pwb.forEach(b=>{b.style.display=CFG.PW?'':'none'});apb.classList.toggle('on',AP);const rd=pl.spc>=100&&pl.spOn<=0&&!AP;pwb.forEach(b=>b.classList.toggle('rdy',rd))}}
+
+// ===== MAIN LOOP =====
+let last=0,accT=0;
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;
+ if(state!=='paused'&&state!=='menu'&&state!=='ended'){accT+=dt;while(accT>=STEP){update(STEP);accT-=STEP}}
+ render();touchUI()}
+build(0);startScreen();requestAnimationFrame(frame);
+</script></body></html>
